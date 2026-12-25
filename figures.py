@@ -23,7 +23,7 @@ def main():
             hours = drive[0][-len(e):] / 3600
             ax.plot(hours[::50], e[::50], color=color, linewidth=2, label=label)
         ax.axhline(0, color=GRAY, linewidth=1)
-        ax.set_title(name.capitalize(), color=INK, fontsize=11, loc="left")
+        ax.set_title(name[0].upper() + name[1:], color=INK, fontsize=11, loc="left")
         ax.set_xlabel("Hours into the drive", color=GRAY)
         ax.tick_params(colors=GRAY)
         ax.grid(axis="y", color="#e6e6e6", linewidth=0.8)
