@@ -81,6 +81,15 @@ def print_table(rows):
         print(line)
 
 
+def tester_limit(names, cell):
+    """The most the "truth" could be wrong if the tester sat at its stated limit all drive.
+
+    The tester is rated 0.1% of its 75 A range, so up to 0.075 A steady error.
+    """
+    hours = [load_cycle(n, cell["capacity_ah"])[0][-1] / 3600 for n in names]
+    return [100 * 0.075 * h / cell["capacity_ah"] for h in hours]
+
+
 def main():
     setup = "--setup" in sys.argv
     names = SETUP if setup else TEST
@@ -90,6 +99,9 @@ def main():
     print()
     for rule, passed, measured in check_rules(rows):
         print("PASS" if passed else "FAIL", rule, "->", measured)
+    limit = tester_limit(names, load_cell())
+    print(f"\nThe tester's own rated limit could shift the truth by {min(limit):.1f} to "
+          f"{max(limit):.1f}% over these drives.")
     if not setup:
         (HERE / "results").mkdir(exist_ok=True)
         with open(HERE / "results" / "step2_errors.csv", "w", newline="") as f:

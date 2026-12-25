@@ -32,3 +32,14 @@ smallest and largest volts, amps and temperature of the test files had been prin
 **Why the test is not fully independent.** It is the same single cell at 25 C, and the
 Mixed drives are random mixes of the same four road cycles that the setup drives use. US06 is
 the harshest style and was kept fully out of setup as its own drive.
+
+---
+
+# Results (added after the test ran; the plan above was not changed)
+
+All six rules passed: see `results/step2_errors.csv` and `python check_errors.py`.
+
+**A limit that no rule covers.** The tester is rated to 0.1% of its 75 A range, which allows a
+steady 0.075 A error. Over these drives that could move the "truth" itself by 3.0 to 6.4%, which
+is more than the corrector's error. So these tests show how an ADDED sensor error spreads. They
+can't prove the charge is right to 1% in absolute terms.
