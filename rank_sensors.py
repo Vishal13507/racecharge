@@ -11,16 +11,21 @@ MODES = [("Corrector ON", True), ("Corrector OFF (counter alone)", False),
 
 def show(title, rows):
     print(f"\n{title}")
-    print(f"{'':30}{'price':>8}{'reserve':>9}{'lost':>8}{'gained':>8}{'km per':>9}   biggest causes")
-    print(f"{'':30}{'$':>8}{'%':>9}{'km':>8}{'km':>8}{'dollar':>9}   (% of a full battery)")
+    print(f"{'':30}{'price':>8}{'reserve':>9}{'lost':>7}{'gained':>8}{'(range)':>14}{'km per':>8}"
+          "   biggest causes")
+    print(f"{'':30}{'$':>8}{'%':>9}{'km':>7}{'km':>8}{'km':>14}{'dollar':>8}"
+          "   (% of a full battery)")
     for r in rows:
         causes = sorted(r["parts"].items(), key=lambda kv: -kv[1])[:3]
-        print(f"{r['name']:30}{r['price_usd']:8.2f}{r['reserve_percent']:9.2f}{r['lost_km']:8.1f}"
-              f"{r['km_gained']:8.1f}{r['km_per_dollar']:9.3f}   "
+        span = f"({r['gained_low']:.1f} to {r['gained_high']:.1f})"
+        value = f"{r['km_per_dollar']:.3f}" if r["km_per_dollar"] else "-"
+        print(f"{r['name']:30}{r['price_usd']:8.2f}{r['reserve_percent']:9.2f}{r['lost_km']:7.1f}"
+              f"{r['km_gained']:8.1f}{span:>14}{value:>8}   "
               + ", ".join(f"{k} {v:.2f}" for k, v in causes)
               + ("" if r["corrector"] else "  [counter alone]")
               + ("" if r["in_stock"] else "  [out of stock]")
-              + ("  [range below the car's peak]" if r["too_small"] else ""))
+              + ("  [range below the car's peak]" if r["too_small"] else "")
+              + ("  [negative side of the pack only]" if r["low_side_only"] else ""))
     print(f"Best km per dollar: {ranking(rows)[0]}. "
           f"Best that is in stock and big enough: {best_to_buy_today(rows)}.")
 
@@ -39,7 +44,9 @@ def what_ifs(car, cell, effect):
     yield "20 Wh per km", changed(wh_per_km=20), effect, {}
     yield "voltmeter 10 mV off", changed(voltmeter_error_mv=10), effect, {}
     yield "battery capacity known", changed(capacity_error_percent=0), effect, {}
-    yield "corrector half as good", car, {**effect, "own": 2 * effect["own"]}, {}
+    half = {name: {**e, "own": 2 * e["own"]} for name, e in effect.items()}
+    yield "corrector half as good", car, half, {}
+    yield "perfect converters", changed(converter_error_mv=0), effect, {}
     yield "zeroed at rest", car, effect, dict(zeroed=True)
     yield "after a current spike", car, effect, dict(after_overload=True)
 
@@ -48,6 +55,9 @@ def main():
     car, cell, sensors, effect = load_car(), load_cell(), load_sensors(), load_corrector_effect()
     p = pack(car, cell)
     print(f"Battery {p['amp_hours']:.1f} Ah, {p['wh']:.0f} Wh, {p['km']:.0f} km on battery alone")
+    print("Lost km: the reserve for the hardest test drive. Gained km: the middle of the 7 test "
+          "drives, against no sensor on the same drive.\nThe top of each range is US06, which draws "
+          "2.7 A per cell on average. This car needs about 1.0 A at 80 km/h.")
     out = []
     for rule, meaning in RULES.items():
         print(f"\n=== Reserve rule: {rule}. {meaning}")
@@ -57,8 +67,10 @@ def main():
             out += [dict(rule=rule, mode=title, sensor=r["name"], price_usd=r["price_usd"],
                          reserve_percent=round(r["reserve_percent"], 3),
                          lost_km=round(r["lost_km"], 2), km_gained=round(r["km_gained"], 2),
-                         km_per_dollar=round(r["km_per_dollar"], 4),
-                         in_stock=r["in_stock"], too_small=r["too_small"]) for r in rows]
+                         gained_low=round(r["gained_low"], 2), gained_high=round(r["gained_high"], 2),
+                         km_per_dollar=round(r["km_per_dollar"] or 0, 4),
+                         in_stock=r["in_stock"], too_small=r["too_small"],
+                         low_side_only=r["low_side_only"]) for r in rows]
     with open(HERE / "results" / "step4_ranking.csv", "w", newline="") as f:
         w = csv.DictWriter(f, out[0].keys())
         w.writeheader()

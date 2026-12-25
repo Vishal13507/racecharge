@@ -1,6 +1,4 @@
 """RaceCharge app. Start it with:  streamlit run app.py"""
-import csv
-
 import altair as alt
 import numpy as np
 import pandas as pd
@@ -8,8 +6,8 @@ import streamlit as st
 
 from battery_data import HERE, TEST, load_cell, load_cycle
 from core import run_cycle
-from range_model import (NO_SENSOR, RULES, best_to_buy_today, compare, load_corrector_effect,
-                         load_sensors, pack, sensor_limits)
+from range_model import (NO_SENSOR, RULES, best_to_buy_today, compare, load_car,
+                         load_corrector_effect, load_sensors, pack, ranking, read_rows, sensor_limits)
 
 BLUE, ORANGE = "#257de0", "#f47230"  # counter alone, with corrector
 METHODS = ["Counter alone", "With corrector"]
@@ -24,19 +22,60 @@ def read_drive(name, capacity_ah):
 def car_sidebar():
     """One box per number in car.csv, marked sourced or assumed. Returns the values in use."""
     st.sidebar.header("Your car")
+    st.sidebar.caption("Hours between resets, battery used, seconds per reading and reset error only "
+                       "count when the corrector is off.")
+    saved = load_car()
     car = {}
-    with open(HERE / "car.csv", encoding="utf-8") as f:
-        for row in csv.DictReader(f):
-            label = f"{row['name'].replace('_', ' ').capitalize()} ({row['unit']}) · {row['status']}"
-            whole = row["unit"] == "cells"
-            smallest = 1 if whole else (0.1 if row["name"] in ("wh_per_km", "hours_between_resets",
-                                                               "seconds_per_reading") else 0.0)
-            largest = 1.0 if row["name"] == "battery_used_between_resets" else None
-            value = int(row["value"]) if whole else float(row["value"])
-            car[row["name"]] = st.sidebar.number_input(
-                label, min_value=smallest, max_value=largest, value=value,
-                step=1 if whole else None, help=f"{row['reason']} {row['source']}")
+    for row in read_rows("car.csv"):
+        name = row["name"]
+        label = f"{name.replace('_', ' ').capitalize()} ({row['unit']}) · {row['status']}"
+        whole = row["unit"] == "cells"
+        smallest = 1 if whole else (0.1 if name in ("wh_per_km", "seconds_per_reading") else 0.0)
+        largest = 1.0 if name == "battery_used_between_resets" else None
+        car[name] = st.sidebar.number_input(
+            label, min_value=smallest, max_value=largest,
+            value=int(saved[name]) if whole else saved[name],
+            step=1 if whole else None, help=f"{row['reason']} {row['source']}")
     return car
+
+
+def show_advice(rows, car, cell):
+    """The answer in words: does the sensor matter, and which one to buy."""
+    p = pack(car, cell)
+    lost = [r["lost_km"] for r in rows[1:]]
+    spread = max(lost) - min(lost)
+    first = next(r for r in rows if r["name"] == ranking(rows)[0])
+    today = best_to_buy_today(rows)
+
+    a, b, c = st.columns(3)
+    a.metric("Range on one full battery", f"{p['km']:.0f} km")
+    b.metric("Best to worst sensor", f"{spread:.1f} km apart")
+    c.metric("Km gained by the best value", f"{first['km_gained']:.1f} km",
+             help="On the middle test drive, compared with having no current sensor.")
+
+    if not first["km_per_dollar"]:
+        st.warning("With these settings no sensor beats having no sensor plus the corrector.")
+    elif spread < 0.01 * p["km"]:
+        st.success(f"The sensor choice barely matters here: under 1% of your range. "
+                   f"Best km per dollar: {first['name']}.")
+    else:
+        st.info(f"The sensor choice matters here. Best km per dollar: {first['name']}.")
+
+    if today:
+        st.write(f"**Best you can buy today:** {today}. It was in stock when the prices were read, "
+                 f"and it covers your car's {car['peak_pack_amps']:.0f} A peak.")
+    else:
+        st.write("**Best you can buy today:** none. No sensor gains km, was in stock and covers "
+                 f"your car's {car['peak_pack_amps']:.0f} A peak.")
+
+    small = [r["name"] for r in rows if r["too_small"]]
+    if small:
+        st.warning(f"Too small for your {car['peak_pack_amps']:.0f} A peak: {', '.join(small)}. "
+                   "Above its range a sensor stops counting, and the km here don't show that.")
+    low = [r["name"] for r in rows if r["low_side_only"]]
+    if low:
+        st.warning(f"Fit on the battery's negative side only: {', '.join(low)}. Your full battery is "
+                   f"{p['full_volts']:.0f} V, above what the datasheet allows on the positive side.")
 
 
 def show_ranking(sensors, car, cell, effect):
@@ -50,30 +89,7 @@ def show_ranking(sensors, car, cell, effect):
     options = dict(zeroed=zeroed, after_overload=spike)
 
     chosen = compare(sensors, car, cell, effect, corrector, rule, **options)
-    lost = [r["lost_km"] for r in chosen[1:]]
-    spread = max(lost) - min(lost)
-    full = pack(car, cell)["km"]
-    best = max(chosen[1:], key=lambda r: r["km_per_dollar"])
-
-    a, b, c = st.columns(3)
-    a.metric("Range on one full battery", f"{full:.0f} km")
-    b.metric("Best to worst sensor", f"{spread:.1f} km apart")
-    c.metric("Reserve with the best value", f"{best['reserve_percent']:.1f}%")
-    if best["km_gained"] <= 0:
-        st.warning("With these settings no sensor beats having no sensor plus the corrector.")
-    elif spread < 0.01 * full:
-        st.success(f"The sensor choice barely matters here: under 1% of your range. "
-                   f"Best km per dollar: {best['name']}.")
-    else:
-        st.info(f"The sensor choice matters here. Best km per dollar: {best['name']}.")
-
-    today = best_to_buy_today(chosen)
-    st.write(f"**Best you can buy today:** {today or 'none'}. It was in stock when the prices were "
-             f"read, and it covers your car's {car['peak_pack_amps']:.0f} A peak.")
-    small = [r["name"] for r in chosen if r["too_small"]]
-    if small:
-        st.warning(f"Too small for your {car['peak_pack_amps']:.0f} A peak: {', '.join(small)}. "
-                   "Above its range a sensor stops counting, and the km here don't show that.")
+    show_advice(chosen, car, cell)
 
     bars = [dict(Sensor=r["name"], Method=method, km=r["lost_km"])
             for method, on in zip(METHODS, (False, True))
@@ -88,18 +104,23 @@ def show_ranking(sensors, car, cell, effect):
         color=alt.Color("Method:N", scale=COLORS, legend=alt.Legend(orient="top", title=None)))
         .properties(height=340), width="stretch")
 
+    order = ranking(chosen) + [NO_SENSOR]
     table = pd.DataFrame([{"Sensor": r["name"], "Price $": r["price_usd"],
                            "Reserve %": r["reserve_percent"], "Lost km": r["lost_km"],
-                           "Km gained": r["km_gained"], "Km per $": r["km_per_dollar"],
+                           "Km gained": r["km_gained"], "Lowest": r["gained_low"],
+                           "Highest": r["gained_high"], "Km per $": r["km_per_dollar"],
                            "Note": ", ".join(["out of stock"] * (not r["in_stock"])
-                                             + ["too small for peak"] * r["too_small"]),
+                                             + ["too small for peak"] * r["too_small"]
+                                             + ["negative side only"] * r["low_side_only"]),
                            **{f"{k.capitalize()} %": v for k, v in r["parts"].items()}}
-                          for r in sorted(chosen, key=lambda r: -r["km_per_dollar"])])
+                          for r in sorted(chosen, key=lambda r: order.index(r["name"]))])
     st.dataframe(table, hide_index=True, width="stretch",
                  column_config={c: st.column_config.NumberColumn(format="%.2f")
                                 for c in table.columns if c not in ("Sensor", "Note")})
-    st.caption("Km gained is compared with having no current sensor. The last columns split the "
-               "reserve by cause, in % of a full battery.")
+    st.caption("Lost km covers the hardest test drive. Km gained is the middle of the 7 test drives, "
+               "against no sensor on the same drive, with the lowest and highest beside it. The highest "
+               "is US06, which is harder than this car can drive. The last columns split the reserve "
+               "by cause, in % of a full battery.")
 
 
 def show_drive(sensors, car, cell):
@@ -139,7 +160,7 @@ def show_sources(sensors):
         sheets = " ".join(f"[datasheet {k + 1}]({u})" for k, u in enumerate(s["datasheet"].split()))
         st.markdown(f"**{s['name']}**, \\${s['price_usd']:.2f} for {s['quantity']}, read "
                     f"{s['price_date']} ({s['stock_note']}). {links} {sheets}  \n"
-                    f"{s['where']}. {s['how']}")
+                    f"{s['where']}. {s['how']} Voltage: {s['max_volts_note']}.")
     st.subheader("Battery data")
     st.markdown("LG 18650HG2 Li-ion Battery Data, P. Kollmeyer, M. Naguib, M. Skells, McMaster "
                 "University, 2020, [Mendeley Data](https://doi.org/10.17632/b5mj79w5w9.2), CC BY 4.0. "
@@ -150,10 +171,15 @@ def main():
     st.set_page_config(page_title="RaceCharge", layout="wide")
     st.title("RaceCharge")
     st.write("How much range does a current sensor's error cost a solar car, and which one is worth buying?")
-    car, cell, sensors = car_sidebar(), load_cell(), load_sensors()
+    try:
+        car, cell, sensors = car_sidebar(), load_cell(), load_sensors()
+        effect = load_corrector_effect()
+    except (ValueError, KeyError, FileNotFoundError) as problem:
+        st.error(f"A file needs fixing. {problem}")
+        st.stop()
     ranking, drive, sources = st.tabs(["Which sensor?", "Watch the error grow", "Sources"])
     with ranking:
-        show_ranking(sensors, car, cell, load_corrector_effect())
+        show_ranking(sensors, car, cell, effect)
     with drive:
         show_drive(sensors, car, cell)
     with sources:

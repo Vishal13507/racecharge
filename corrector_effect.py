@@ -1,6 +1,6 @@
-"""Measure, on the TEST drives, how much each kind of sensor error moves the corrected estimate.
+"""Measure, on each TEST drive, how much each kind of sensor error moves the corrected estimate.
 
-Saves results/corrector_effect.json: the worst error over all test drives, per unit of each cause.
+Saves results/corrector_effect.json: the largest change on each drive, per unit of each cause.
 range_model.py multiplies these by a real sensor's numbers.
 """
 import json
@@ -11,6 +11,7 @@ import numpy as np
 from battery_data import HERE, SETUP, TEST, load_cell, load_cycle
 from core import run_cycle
 
+FILE = HERE / "results" / "corrector_effect.json"
 OFFSET, GAIN, NOISE, VOLTS = 0.05, 0.01, 0.01, 0.005  # the size of each added error
 
 
@@ -21,9 +22,8 @@ def error(drive, cell, amps, volts):
 
 
 def measure(job):
-    """Worst change in % of a full cell, for one test drive."""
-    name, average_amps = job
-    cell = load_cell()
+    """Largest change, in % of a full cell, on one drive."""
+    name, average_amps, cell = job
     drive = load_cycle(name, cell["capacity_ah"])
     _, amps, volts, _ = drive
     base = error(drive, cell, amps, volts)
@@ -32,7 +32,7 @@ def measure(job):
     def change(new_amps, new_volts):
         return np.abs(error(drive, cell, new_amps, new_volts) - base).max()
 
-    return dict(
+    result = dict(
         own=np.abs(base).max(),
         per_amp_offset=max(change(amps + OFFSET, volts), change(amps - OFFSET, volts)) / OFFSET,
         per_percent_gain=max(change(amps * (1 + GAIN), volts),
@@ -43,21 +43,24 @@ def measure(job):
         own_without_sensor=np.abs(error(drive, cell, np.full_like(amps, average_amps),
                                         volts)).max(),
     )
+    return {k: round(float(v), 4) for k, v in result.items()}
 
 
-def main():
-    capacity = load_cell()["capacity_ah"]
-    drives = [load_cycle(n, capacity) for n in SETUP]
-    # Only the driving part: the last 10 minutes of every file are a rest at zero amps.
-    average = float(np.mean([(1 - d[3][-1]) * capacity / ((d[0][-1] - 600) / 3600)
-                             for d in drives]))
+def setup_average_amps(cell):
+    """Average amps of the setup drives, without the 10 minute rest that ends every file."""
+    drives = [load_cycle(n, cell["capacity_ah"]) for n in SETUP]
+    return float(np.mean([(1 - true[-1]) * cell["capacity_ah"] / ((times[-1] - 600) / 3600)
+                          for times, _, _, true in drives]))
+
+
+def measure_all(names=TEST, cell=None):
+    cell = cell or load_cell()
+    average = setup_average_amps(cell)
     with Pool() as pool:
-        rows = pool.map(measure, [(name, average) for name in TEST])
-    worst = {k: round(float(max(r[k] for r in rows)), 4) for k in rows[0]}
-    worst["average_amps_assumed_without_sensor"] = round(average, 4)
-    (HERE / "results" / "corrector_effect.json").write_text(json.dumps(worst, indent=1) + "\n")
-    print(json.dumps(worst, indent=1))
+        return dict(zip(names, pool.map(measure, [(n, average, cell) for n in names])))
 
 
 if __name__ == "__main__":
-    main()
+    effect = measure_all()
+    FILE.write_text(json.dumps(effect, indent=1) + "\n")
+    print(json.dumps(effect, indent=1))

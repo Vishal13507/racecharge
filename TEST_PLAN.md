@@ -52,3 +52,12 @@ The C core uses the same 64-bit numbers and the same steps as `core.py`. On ever
 seven test drives, with the corrector on and off, and on the edge cases in `tests/test_c.py`,
 the two charge estimates may differ by at most **0.000000001 (1e-9) of a full cell**.
 That is far smaller than anything that matters, and still leaves room for rounding.
+
+---
+
+# Step 7: changes after the review
+
+The core gained three guards: skip a step with no amps, skip the corrector with no volts, and never
+move past the voltage's answer after a long gap. The real drives have no missing readings or long gaps, so
+every number in `results/step2_errors.csv` stayed the same. No setting was tuned again.
+US06 stays in the test set, although it now looks harsher than a solar car.

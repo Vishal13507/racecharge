@@ -35,4 +35,7 @@ def load_cycle(name, capacity_ah):
 
 def load_cell():
     """The cell's settings, found by setup_cell.py from the setup files."""
-    return json.loads((HERE / "cell.json").read_text())
+    file = HERE / "cell.json"
+    if not file.exists():
+        raise FileNotFoundError("cell.json is missing. Run: python setup_cell.py")
+    return json.loads(file.read_text())

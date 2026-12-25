@@ -7,6 +7,7 @@ from c_core import build, run_cycle_c
 from core import run_cycle
 
 LIMIT = 1e-9
+NAN = float("nan")
 CELL = load_cell()
 LIB = build()
 
@@ -37,6 +38,9 @@ EDGE_CASES = {
                                 [0] * len(CELL["rest_table"]),
                                 [v for c, v in CELL["rest_table"]], 0.5),
     "no time between samples": ([0, 0, 0], [5, 5, 5], [3.7, 3.7, 3.7], 0.5),
+    "missing current": ([0, 1, 2, 3], [1, NAN, 1, 1], [3.8] * 4, 0.5),
+    "missing voltage": ([0, 1, 2, 3], [1, 1, 1, 1], [3.8, NAN, NAN, 3.8], 0.2),
+    "broken current": ([0, 1, 2], [1, float("inf"), 1], [3.8] * 3, 0.5),
     "one very long step": ([0, 100000], [0.001, 0.001], [3.7, 3.7], 0.5),
 }
 

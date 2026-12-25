@@ -1,9 +1,58 @@
 {
- "own": 2.0653,
- "per_amp_offset": 4.0292,
- "per_percent_gain": 0.0771,
- "per_amp_noise": 0.0962,
- "per_millivolt": 0.1576,
- "own_without_sensor": 7.6089,
- "average_amps_assumed_without_sensor": 1.0434
+ "US06": {
+  "own": 1.3753,
+  "per_amp_offset": 3.5714,
+  "per_percent_gain": 0.0771,
+  "per_amp_noise": 0.0962,
+  "per_millivolt": 0.1101,
+  "own_without_sensor": 7.6089
+ },
+ "Mixed3": {
+  "own": 1.5294,
+  "per_amp_offset": 4.0292,
+  "per_percent_gain": 0.0556,
+  "per_amp_noise": 0.0765,
+  "per_millivolt": 0.1206,
+  "own_without_sensor": 4.4259
+ },
+ "Mixed4": {
+  "own": 1.9225,
+  "per_amp_offset": 3.9238,
+  "per_percent_gain": 0.037,
+  "per_amp_noise": 0.0697,
+  "per_millivolt": 0.1539,
+  "own_without_sensor": 3.6809
+ },
+ "Mixed5": {
+  "own": 1.8076,
+  "per_amp_offset": 3.8486,
+  "per_percent_gain": 0.0438,
+  "per_amp_noise": 0.0725,
+  "per_millivolt": 0.1329,
+  "own_without_sensor": 5.3491
+ },
+ "Mixed6": {
+  "own": 1.5382,
+  "per_amp_offset": 3.7724,
+  "per_percent_gain": 0.0722,
+  "per_amp_noise": 0.0802,
+  "per_millivolt": 0.117,
+  "own_without_sensor": 3.4495
+ },
+ "Mixed7": {
+  "own": 1.5555,
+  "per_amp_offset": 3.7739,
+  "per_percent_gain": 0.0616,
+  "per_amp_noise": 0.0809,
+  "per_millivolt": 0.1204,
+  "own_without_sensor": 3.3971
+ },
+ "Mixed8": {
+  "own": 2.0653,
+  "per_amp_offset": 3.8278,
+  "per_percent_gain": 0.0495,
+  "per_amp_noise": 0.0616,
+  "per_millivolt": 0.1576,
+  "own_without_sensor": 3.7438
+ }
 }

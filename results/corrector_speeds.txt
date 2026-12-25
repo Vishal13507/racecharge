@@ -1,0 +1,7 @@
+                                best speed  lost km at 600 s  lost km then
+Allegro ACS772LCB-050B               900 s               5.0           4.9
+LEM CASR 50-NP                       900 s               4.9           4.8
+LEM LA 55-P                          600 s               5.1           5.1
+TI INA228 + 0.5 mOhm shunt          1800 s               4.8           4.7
+Isabellenhuette IVT-S-100          14400 s               4.7           3.6
+Best to worst sensor: 1.4 km apart

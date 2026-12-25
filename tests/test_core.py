@@ -1,4 +1,6 @@
 """Checks of the core with answers you can work out by hand."""
+import math
+
 import pytest
 
 from core import rest_voltage_to_charge, run_cycle, update_charge
@@ -48,3 +50,26 @@ def test_steady_sensor_error_grows_without_corrector_but_levels_off_with_it():
     both = run_cycle(times, amps, volts, 0.5, CELL)
     assert alone[-1] == pytest.approx(0.5 - 0.1 * 10000 / 3600 / 2)
     assert abs(both[-1] - 0.5) < 0.02 < abs(alone[-1] - 0.5)
+
+
+# ---------- Found by the step 7 review ----------
+
+def test_missing_voltage_counts_amps_but_does_not_correct():
+    # Before the fix a missing voltage looked like a full cell and pulled the estimate up.
+    charge = update_charge(0.2, 1.0, math.nan, 720, CELL)
+    assert charge == pytest.approx(0.2 - 1.0 * 720 / 3600 / 2.0)
+
+
+def test_missing_current_keeps_the_last_estimate():
+    assert update_charge(0.2, math.nan, 3.6, 10, CELL) == 0.2
+    assert run_cycle([0, 1, 2], [1, math.nan, 0], [3.6] * 3, 0.5, CELL)[-1] == pytest.approx(0.5)
+
+
+def test_long_gap_never_overshoots_the_voltage_answer():
+    # Rested at 50%, estimate 60%. A gap of 3 corrector times used to jump to 30%.
+    assert update_charge(0.6, 0.0, 3.6, 3000, CELL) == pytest.approx(0.5)
+
+
+def test_each_step_uses_the_current_measured_at_its_end():
+    history = run_cycle([0, 3600, 7200], [0, 1, 0], [3.6] * 3, 1.0, CELL, use_corrector=False)
+    assert history == pytest.approx([1.0, 0.5, 0.5])

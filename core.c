@@ -1,8 +1,13 @@
-/* RaceCharge core in C, small enough for a microcontroller: no libraries, no memory allocation.
+/* RaceCharge core in C, small enough for a microcontroller: no memory allocation.
  *
  * current  amps, POSITIVE = charge leaving the cell (discharge)
  * charge   a fraction of a full cell: 1.0 = full, 0.0 = empty
+ *
+ * Missing readings (nan), same rule as core.py:
+ *   no amps   keep the last estimate for this step
+ *   no volts  count the amps, but skip the corrector
  */
+#include <math.h>  /* only for isfinite */
 #include "core.h"
 
 /* Look up charge from the voltage of a rested cell (straight lines between points). */
@@ -25,16 +30,23 @@ double rest_voltage_to_charge(double volts, const Cell *cell)
 double update_charge(double charge, double amps, double volts, double dt,
                      const Cell *cell, int use_corrector)
 {
+    if (!isfinite(amps))
+        return charge;
+
     /* 1. Charge counter: amps x hours = the amp-hours that just left the cell. */
     charge = charge - amps * dt / 3600.0 / cell->capacity_ah;
 
-    if (use_corrector) {
+    if (use_corrector && isfinite(volts)) {
         /* 2. Add back the voltage lost in the cell's resistance. */
         double rest_volts = volts + amps * cell->resistance_ohm;
         double voltage_charge = rest_voltage_to_charge(rest_volts, cell);
 
-        /* 3. Nudge the counter a tiny bit toward the voltage's answer. */
-        charge = charge + (voltage_charge - charge) * dt / cell->corrector_seconds;
+        /* 3. Nudge the counter a tiny bit toward the voltage's answer.
+         *    After a long gap, never move more than all the way there. */
+        double step = dt / cell->corrector_seconds;
+        if (step > 1.0)
+            step = 1.0;
+        charge = charge + (voltage_charge - charge) * step;
     }
 
     /* A cell can't be under empty or over full. */

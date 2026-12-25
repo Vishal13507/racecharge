@@ -2,10 +2,12 @@ name,value,unit,status,source,reason
 cells_in_series,28,cells,assumed,,"About 100 V, a common solar-car motor voltage. Change it to match your car."
 cells_in_parallel,10,cells,assumed,,"28 x 10 of these 3.0 Ah, 3.6 V cells is 3.02 kWh, the most whole rows that fit the 11 MJ (3.06 kWh) limit in rule 2.5.2 of the 2025 World Solar Challenge: https://worldsolarchallenge.org/files/3297_2025_bwsc_regulations_release_v20_published_28_october_2024.pdf"
 wh_per_km,13.1,Wh/km,sourced,https://core.ac.uk/download/32425613.pdf,"Sunswift IV uses about 1050 Wh in one hour at 80 km/h (Doig and Beves, page 2). 1050 / 80 = 13.1. An older, very slippery car."
-hours_between_resets,9,hours,sourced,https://www.bridgestone.com/bwsc/about/regulations.html,World Solar Challenge driving runs 8:00 to 17:00. We assume the charge is reset from a rested voltage each morning.
+hours_between_resets,9,hours,sourced,https://www.bridgestone.com/bwsc/about/rules,World Solar Challenge driving runs 8:00 to 17:00. We assume the charge is reset from a rested voltage each morning.
 battery_used_between_resets,1.0,of a full battery,assumed,,Worst case: one whole battery drained between resets. A sensor's gain error grows with this.
 degrees_above_25c,20,C,assumed,,A closed battery box in the Australian outback. Measure yours.
 voltmeter_error_mv,2.8,mV,sourced,https://www.analog.com/media/en/knowledge-bundles/ltc6811-1-6811-2.md,"LTC6811 battery monitor chip, max error at 4.2 V over temperature. Assumes your battery monitor uses it."
 seconds_per_reading,0.1,s,assumed,,Same rate as the lab data. Only affects noise.
 capacity_error_percent,1.2,%,sourced,https://doi.org/10.17632/b5mj79w5w9.2,"Batteries fade, so the counter divides by a slightly wrong capacity. This cell's drives stop at 95% of its latest 1C capacity: 2.590 Ah up to Mixed2, then 2.558 Ah from Mixed3 one day later, which is 1.2% less."
 peak_pack_amps,56,A,assumed,https://uwmidsun.atlassian.net/wiki/spaces/MECH/pages/3038642177/Motor+Analysis+Documentation,"A common solar-car motor (Mitsuba M2096D-III) gives at most about 5 kW, per Waterloo's Midnight Sun team. 5000 W / 90 V (28 cells sagging to 3.2 V) = 56 A. Use your own motor's limit. Only used to flag sensors that are too small."
+reset_error_percent,1.9,%,assumed,,The morning reset trusts a rested voltage. On the 7 test drives the voltage table was up to 1.9% low after 10 minutes at rest. A whole night may remove up to 0.5 of that. Only matters with the corrector off.
+converter_error_mv,2.4,mV,assumed,,"The three sensors with a voltage or current output need a converter chip. This is 2 steps of a common 12-bit, 5 V one. The INA228 and IVT-S have theirs built in."
