@@ -8,6 +8,7 @@ import pytest
 from battery_data import HERE, TEST, load_cell, load_cycle
 from core import run_cycle
 import range_model
+from rank_sensors import converter_table
 from range_model import (NO_SENSOR, best_to_buy_today, compare, energy_below, load_car,
                          load_corrector_effect, load_sensors, pack, parts_counter_alone,
                          parts_with_corrector, parts_without_sensor, ranking, reserve_percent,
@@ -262,3 +263,38 @@ def test_empty_sensor_list_blank_spike_and_excel_file(edit_sensors):
     assert len(edit_sensors(encoding="utf-8-sig")) == 5
     sensors = edit_sensors("overload_offset_a", "")
     assert compare(sensors, CAR, CELL, EFFECT, after_overload=True)[1]["lost_km"] > 0
+
+
+# ---------- The README must show the numbers the code gives ----------
+
+def readme_table(first_heading):
+    """Rows of the README table that has this text in its heading line, as {sensor: cells}."""
+    lines = (HERE / "README.md").read_text(encoding="utf-8").splitlines()
+    start = next(k for k, line in enumerate(lines) if first_heading in line and line[0] == "|")
+    rows = {}
+    for line in lines[start + 2:]:
+        if not line.startswith("|"):
+            break
+        name, *cells = [c.strip() for c in line.strip("|").split("|")]
+        rows[name] = cells
+    return rows
+
+
+def test_readme_main_table_matches_the_model():
+    shown = readme_table("Km per $")
+    on, off = (compare(SENSORS, CAR, CELL, EFFECT, c) for c in (True, False))
+    assert shown.pop(NO_SENSOR)[2] == f"{on[0]['lost_km']:.1f}"
+    assert shown == {a["name"]: [
+        f"${a['price_usd']:.2f}", f"{b['lost_km']:.1f}", f"{a['lost_km']:.1f}",
+        f"{a['km_gained']:.1f} ({a['gained_low']:.1f} to {a['gained_high']:.1f})",
+        f"{a['km_per_dollar']:.2f}"] for a, b in zip(on[1:], off[1:])}
+
+
+def test_readme_converter_table_matches_the_model():
+    table = converter_table(SENSORS, CAR, CELL, EFFECT)
+    assert readme_table("Perfect converter") == {
+        name: ["" if x is None else f"{x:.1f}" for x in values] for name, *values in table}
+    # Sensors with a built-in converter must not change, and the two without a drift figure stay blank.
+    values = {name.split()[1]: v for name, *v in table}
+    assert values["INA228"][0] == values["INA228"][1]
+    assert [n for n, v in values.items() if v[2] is None] == ["ACS772LCB-050B", "IVT-S-100"]

@@ -72,6 +72,14 @@ TI INA228 + 0.5 mOhm shunt        7.24     2.41    4.3     3.5 (3.1 to 11.7)   0
 Isabellenhuette IVT-S-100       376.04     2.40    4.3     3.5 (3.1 to 11.7)   0.009   method 2.07, voltmeter 0.44, capacity 0.09
 Best km per dollar: TI INA228 + 0.5 mOhm shunt. Best that is in stock and big enough: LEM CASR 50-NP.
 
+=== Counter alone: how much is the assumed converter error? Lost km, every part
+                                as assumed  perfect converter  zeroed at rest
+Allegro ACS772LCB-050B                25.6               21.7               -
+LEM CASR 50-NP                        24.7               12.6             9.0
+LEM LA 55-P                           36.7               33.5            20.5
+TI INA228 + 0.5 mOhm shunt             9.4                9.4             9.2
+Isabellenhuette IVT-S-100              8.0                8.0               -
+
 === Does the km per dollar order survive? (best first, whichever method is better)
 as in car.csv               every part INA228 > ACS772LCB-050B > CASR > LA > IVT-S-100   | corrector on, spread 0.4 km
 as in car.csv               95 in 100  INA228 > ACS772LCB-050B > CASR > LA > IVT-S-100   | corrector on, spread 0.0 km

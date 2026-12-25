@@ -32,6 +32,26 @@ don't count on it.
 
 ![Lost km for each sensor](results/step4_lost_km.png)
 
+**How much of the "counter alone" loss is the converter chip?** Three of the sensors need a separate
+chip that turns their output into a number. I assumed it reads 2.4 mV wrong. Lost km, counter alone:
+
+| Sensor | As assumed | Perfect converter | Zeroed at rest each morning |
+|---|---|---|---|
+| TI INA228 + 0.5 mOhm shunt | 9.4 | 9.4 | 9.2 |
+| Allegro ACS772LCB-050B | 25.6 | 21.7 | |
+| LEM CASR 50-NP | 24.7 | 12.6 | 9.0 |
+| LEM LA 55-P | 36.7 | 33.5 | 20.5 |
+| Isabellenhuette IVT-S-100 | 8.0 | 8.0 | |
+
+- **The 2.4 mV is assumed**, not from a datasheet: 2 steps of a common 12-bit, 5 V chip. It causes about
+  half of the CASR's 24.7 km. The CASR's datasheet only supports the sensor's own error (0.070 A), and
+  not the converter's (0.192 A).
+- **Zeroing** means reading the sensor with no current flowing and subtracting that. It only works if the
+  current really is zero at that moment.
+- **Blank:** the ACS772 and IVT-S datasheets give no separate drift figure, so what is left after zeroing
+  can't be worked out.
+- The converter's own drift as it warms up isn't modelled, so the zeroed figures are a little hopeful.
+
 **Does the order survive other choices?** I changed 13 assumptions one at a time, under two reserve
 rules. The INA228 stayed first except once: with the corrector half as good and the "95 in 100" rule it
 fell to third. The IVT-S was always last. Every version is in `results/step4_ranking.txt`.

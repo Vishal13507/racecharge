@@ -30,6 +30,18 @@ def show(title, rows):
           f"Best that is in stock and big enough: {best_to_buy_today(rows)}.")
 
 
+def converter_table(sensors, car, cell, effect):
+    """Lost km with the counter alone: as assumed, with a perfect converter, and zeroed at rest.
+
+    Zeroed is None where the datasheet gives no drift figure: what is left can't be worked out.
+    """
+    def lost(car_used, **options):
+        return [r["lost_km"] for r in compare(sensors, car_used, cell, effect, False, **options)[1:]]
+    perfect = {**car, "converter_error_mv": 0}
+    return [(s["name"], a, b, c if s["offset_drift_a_per_c"] is not None else None)
+            for s, a, b, c in zip(sensors, lost(car), lost(perfect), lost(car, zeroed=True))]
+
+
 def what_ifs(car, cell, effect):
     """(name, car, effect, options) for each changed assumption."""
     def changed(**kw):
@@ -75,6 +87,12 @@ def main():
         w = csv.DictWriter(f, out[0].keys())
         w.writeheader()
         w.writerows(out)
+
+    print("\n=== Counter alone: how much is the assumed converter error? Lost km, every part")
+    print(f"{'':30}{'as assumed':>12}{'perfect converter':>19}{'zeroed at rest':>16}")
+    for name, now, perfect, zeroed in converter_table(sensors, car, cell, effect):
+        print(f"{name:30}{now:12.1f}{perfect:19.1f}"
+              + (f"{zeroed:16.1f}" if zeroed is not None else f"{'-':>16}"))
 
     print("\n=== Does the km per dollar order survive? (best first, whichever method is better)")
     for name, c, e, options in what_ifs(car, cell, effect):
