@@ -1,9 +1,10 @@
-"""Draw the step 2 picture: error over one test drive, counter alone against counter + corrector."""
+"""Draw the pictures in results/: charge error over one drive, and lost km for each sensor."""
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 from battery_data import HERE, load_cell, load_cycle
+from range_model import (compare, load_car, load_corrector_effect, load_sensors)
 from scenarios import SCENARIOS, errors_percent
 
 BLUE, ORANGE, INK, GRAY = "#257de0", "#f47230", "#191919", "#666666"
@@ -11,7 +12,7 @@ DRIVE = "Mixed8"  # the test drive where the corrector does worst, so nothing is
 PANELS = ["nothing added", "current reads 50 mA high", "starts 10% too high"]
 
 
-def main():
+def draw_errors():
     cell = load_cell()
     drive = load_cycle(DRIVE, cell["capacity_ah"])
     fig, axes = plt.subplots(1, 3, figsize=(12, 4), sharey=True, layout="constrained")
@@ -31,8 +32,37 @@ def main():
     axes[0].set_ylabel("Error, % of a full cell\n(above 0 = reads too full)", color=GRAY)
     axes[0].legend(frameon=False, labelcolor=INK, loc="upper left")
     fig.suptitle(f"Charge error on real test drive {DRIVE}", color=INK, x=0.01, ha="left")
-    (HERE / "results").mkdir(exist_ok=True)
     fig.savefig(HERE / "results" / "step2_errors.png", dpi=130)
+
+
+def draw_lost_km():
+    args = (load_sensors(), load_car(), load_cell(), load_corrector_effect())
+    off, on = compare(*args, corrector=False), compare(*args, corrector=True)
+    fig, ax = plt.subplots(figsize=(9, 4.6), layout="constrained")
+    # "No sensor" always uses the corrector, so it has one bar only.
+    for k, (a, b) in enumerate(zip(off, on)):
+        bars = [(0, b, ORANGE)] if k == 0 else [(-0.19, a, BLUE), (0.19, b, ORANGE)]
+        for shift, row, color in bars:
+            ax.barh(k + shift, row["lost_km"], height=0.34, color=color)
+            ax.text(row["lost_km"] + 0.4, k + shift, f"{row['lost_km']:.1f}", va="center",
+                    color=INK, fontsize=9)
+    ax.set_yticks(range(len(on)), [f"{r['name']}\n${r['price_usd']:.2f}" for r in on], color=INK)
+    ax.invert_yaxis()
+    ax.barh(0, 0, color=BLUE, label="Counter alone")
+    ax.barh(0, 0, color=ORANGE, label="With corrector")
+    ax.legend(frameon=False, labelcolor=INK, loc="center right")
+    ax.set_xlabel("km lost to the reserve, on one full battery (220 km)", color=GRAY)
+    ax.tick_params(colors=GRAY, length=0)
+    ax.grid(axis="x", color="#e6e6e6", linewidth=0.8)
+    ax.set_axisbelow(True)
+    ax.spines[:].set_visible(False)
+    ax.set_title("With the corrector on, the sensor barely matters", color=INK, loc="left")
+    fig.savefig(HERE / "results" / "step4_lost_km.png", dpi=130)
+
+
+def main():
+    draw_errors()
+    draw_lost_km()
 
 
 if __name__ == "__main__":

@@ -1,0 +1,9 @@
+{
+ "own": 2.0653,
+ "per_amp_offset": 4.0292,
+ "per_percent_gain": 0.0771,
+ "per_amp_noise": 0.0962,
+ "per_millivolt": 0.1576,
+ "own_without_sensor": 7.6089,
+ "average_amps_assumed_without_sensor": 1.0434
+}

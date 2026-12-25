@@ -18,6 +18,13 @@ def measure_capacity():
     return used[draining][-1] - used[draining][0]
 
 
+def measure_average_volts():
+    """Average voltage over the slow discharge. Amp-hours x this = energy in one cell."""
+    times, amps, volts, used = load("C20DisCh")
+    draining = amps > 0.005
+    return np.trapezoid(volts[draining], used[draining]) / np.ptp(used[draining])
+
+
 def measure_rest_table(capacity):
     """(charge, rested volts) pairs: the last reading of each 1 hour rest in the pulse test."""
     times, amps, volts, used = load("HPPC")
@@ -60,6 +67,7 @@ def main():
         n = len(CORRECTOR_SECONDS)
         print(f"{r:7.3f} " + "".join(f"{x:8.2f}" for x in scores[k * n:(k + 1) * n]))
     best = choices[int(np.argmin(scores))]
+    best["average_volts"] = round(float(measure_average_volts()), 4)
     (HERE / "cell.json").write_text(json.dumps(best, indent=1) + "\n")
     print("Chosen:", {k: v for k, v in best.items() if k != "rest_table"})
 
