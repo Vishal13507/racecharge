@@ -43,3 +43,12 @@ All six rules passed: see `results/step2_errors.csv` and `python check_errors.py
 steady 0.075 A error. Over these drives that could move the "truth" itself by 3.0 to 6.4%, which
 is more than the corrector's error. So these tests show how an ADDED sensor error spreads. They
 can't prove the charge is right to 1% in absolute terms.
+
+---
+
+# Step 5 rule: C against Python (written before the first comparison)
+
+The C core uses the same 64-bit numbers and the same steps as `core.py`. On every sample of all
+seven test drives, with the corrector on and off, and on the edge cases in `tests/test_c.py`,
+the two charge estimates may differ by at most **0.000000001 (1e-9) of a full cell**.
+That is far smaller than anything that matters, and still leaves room for rounding.
