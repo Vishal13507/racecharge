@@ -4,7 +4,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 from battery_data import HERE, load_cell, load_cycle
-from range_model import (compare, load_car, load_corrector_effect, load_sensors)
+from range_model import compare, load_car, load_corrector_effect, load_sensors, pack
 from scenarios import SCENARIOS, errors_percent
 
 BLUE, ORANGE, INK, GRAY = "#257de0", "#f47230", "#191919", "#666666"
@@ -50,8 +50,9 @@ def draw_lost_km():
     ax.invert_yaxis()
     ax.barh(0, 0, color=BLUE, label="Counter alone")
     ax.barh(0, 0, color=ORANGE, label="With corrector")
-    ax.legend(frameon=False, labelcolor=INK, loc="center right")
-    ax.set_xlabel("km lost to the reserve, on one full battery (220 km)", color=GRAY)
+    ax.legend(frameon=False, labelcolor=INK, loc="upper right")
+    ax.set_xlim(0, 1.12 * max(r["lost_km"] for r in off))
+    ax.set_xlabel(f"km lost to the reserve, on one full battery ({pack(args[1], args[2])['km']:.0f} km)", color=GRAY)
     ax.tick_params(colors=GRAY, length=0)
     ax.grid(axis="x", color="#e6e6e6", linewidth=0.8)
     ax.set_axisbelow(True)
