@@ -2,8 +2,8 @@
 import csv
 
 from battery_data import HERE, load_cell
-from range_model import (RULES, compare, load_car, load_corrector_effect, load_sensors, pack,
-                         ranking)
+from range_model import (RULES, best_to_buy_today, compare, load_car, load_corrector_effect,
+                         load_sensors, pack, ranking)
 
 MODES = [("Corrector ON", True), ("Corrector OFF (counter alone)", False),
          ("Whichever is better for each sensor", "best")]
@@ -18,7 +18,11 @@ def show(title, rows):
         print(f"{r['name']:30}{r['price_usd']:8.2f}{r['reserve_percent']:9.2f}{r['lost_km']:8.1f}"
               f"{r['km_gained']:8.1f}{r['km_per_dollar']:9.3f}   "
               + ", ".join(f"{k} {v:.2f}" for k, v in causes)
-              + ("" if r["corrector"] else "  [counter alone]"))
+              + ("" if r["corrector"] else "  [counter alone]")
+              + ("" if r["in_stock"] else "  [out of stock]")
+              + ("  [range below the car's peak]" if r["too_small"] else ""))
+    print(f"Best km per dollar: {ranking(rows)[0]}. "
+          f"Best that is in stock and big enough: {best_to_buy_today(rows)}.")
 
 
 def what_ifs(car, cell, effect):
@@ -53,7 +57,8 @@ def main():
             out += [dict(rule=rule, mode=title, sensor=r["name"], price_usd=r["price_usd"],
                          reserve_percent=round(r["reserve_percent"], 3),
                          lost_km=round(r["lost_km"], 2), km_gained=round(r["km_gained"], 2),
-                         km_per_dollar=round(r["km_per_dollar"], 4)) for r in rows]
+                         km_per_dollar=round(r["km_per_dollar"], 4),
+                         in_stock=r["in_stock"], too_small=r["too_small"]) for r in rows]
     with open(HERE / "results" / "step4_ranking.csv", "w", newline="") as f:
         w = csv.DictWriter(f, out[0].keys())
         w.writeheader()

@@ -27,7 +27,7 @@ def load_sensors():
         sensors = list(csv.DictReader(f))
     for s in sensors:
         for key in s:
-            if key == "price_usd" or key.startswith(("offset", "gain", "noise", "overload", "range")):
+            if key == "price_usd" or key.startswith(("offset", "gain", "noise", "overload", "range", "in_stock")):
                 s[key] = float(s[key]) if s[key] else None
     return sensors
 
@@ -109,7 +109,7 @@ def compare(sensors, car, cell, effect, corrector=True, rule="every part", **opt
     """
     full_km = pack(car, cell)["km"]
     none = reserve_percent(error_parts(None, car, cell, effect, True), rule)
-    rows = [dict(name=NO_SENSOR, price_usd=0.0, corrector=True, reserve_percent=none,
+    rows = [dict(name=NO_SENSOR, price_usd=0.0, corrector=True, too_small=False, in_stock=True, reserve_percent=none,
                  lost_km=full_km * none / 100, km_gained=0.0, km_per_dollar=0.0,
                  parts=error_parts(None, car, cell, effect, True))]
     for s in sensors:
@@ -119,6 +119,9 @@ def compare(sensors, car, cell, effect, corrector=True, rule="every part", **opt
         reserve = reserve_percent(parts, rule)
         gained = full_km * (none - reserve) / 100
         rows.append(dict(name=s["name"], price_usd=s["price_usd"], corrector=used,
+                         # Above its range a sensor stops counting. The ranking can't show that.
+                         too_small=s["range_a"] < car["peak_pack_amps"],
+                         in_stock=s["in_stock"] > 0,
                          reserve_percent=reserve, lost_km=full_km * reserve / 100,
                          km_gained=gained, km_per_dollar=gained / s["price_usd"], parts=parts))
     return rows
@@ -128,3 +131,9 @@ def ranking(rows):
     """Sensor names, best km per dollar first."""
     return [r["name"] for r in sorted(rows, key=lambda r: -r["km_per_dollar"])
             if r["name"] != NO_SENSOR]
+
+
+def best_to_buy_today(rows):
+    """Best km per dollar among sensors in stock and big enough for the car. None if there is none."""
+    good = [r for r in rows if r["name"] != NO_SENSOR and r["in_stock"] and not r["too_small"]]
+    return max(good, key=lambda r: r["km_per_dollar"])["name"] if good else None

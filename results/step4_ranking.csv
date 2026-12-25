@@ -1,37 +1,37 @@
-rule,mode,sensor,price_usd,reserve_percent,lost_km,km_gained,km_per_dollar
-every part,Corrector ON,No current sensor,0.0,8.143,17.91,0.0,0.0
-every part,Corrector ON,Allegro ACS772LCB-050B,9.64,2.777,6.11,11.8,1.2245
-every part,Corrector ON,LEM CASR 50-NP,14.08,2.688,5.91,12.0,0.8523
-every part,Corrector ON,LEM LA 55-P,26.08,2.81,6.18,11.73,0.4498
-every part,Corrector ON,TI INA228 + 0.5 mOhm shunt,7.24,2.7,5.94,11.97,1.6539
-every part,Corrector ON,Isabellenhuette IVT-S-100,376.04,2.633,5.79,12.12,0.0322
-every part,Corrector OFF (counter alone),No current sensor,0.0,8.143,17.91,0.0,0.0
-every part,Corrector OFF (counter alone),Allegro ACS772LCB-050B,9.64,9.616,21.15,-3.24,-0.3361
-every part,Corrector OFF (counter alone),LEM CASR 50-NP,14.08,4.921,10.82,7.09,0.5034
-every part,Corrector OFF (counter alone),LEM LA 55-P,26.08,15.48,34.05,-16.14,-0.6189
-every part,Corrector OFF (counter alone),TI INA228 + 0.5 mOhm shunt,7.24,3.24,7.13,10.79,1.4897
-every part,Corrector OFF (counter alone),Isabellenhuette IVT-S-100,376.04,2.532,5.57,12.34,0.0328
-every part,Whichever is better for each sensor,No current sensor,0.0,8.143,17.91,0.0,0.0
-every part,Whichever is better for each sensor,Allegro ACS772LCB-050B,9.64,2.777,6.11,11.8,1.2245
-every part,Whichever is better for each sensor,LEM CASR 50-NP,14.08,2.688,5.91,12.0,0.8523
-every part,Whichever is better for each sensor,LEM LA 55-P,26.08,2.81,6.18,11.73,0.4498
-every part,Whichever is better for each sensor,TI INA228 + 0.5 mOhm shunt,7.24,2.7,5.94,11.97,1.6539
-every part,Whichever is better for each sensor,Isabellenhuette IVT-S-100,376.04,2.532,5.57,12.34,0.0328
-95 in 100,Corrector ON,No current sensor,0.0,7.943,17.47,0.0,0.0
-95 in 100,Corrector ON,Allegro ACS772LCB-050B,9.64,2.409,5.3,12.17,1.2629
-95 in 100,Corrector ON,LEM CASR 50-NP,14.08,2.403,5.29,12.19,0.8657
-95 in 100,Corrector ON,LEM LA 55-P,26.08,2.417,5.32,12.16,0.4662
-95 in 100,Corrector ON,TI INA228 + 0.5 mOhm shunt,7.24,2.406,5.29,12.18,1.6826
-95 in 100,Corrector ON,Isabellenhuette IVT-S-100,376.04,2.4,5.28,12.19,0.0324
-95 in 100,Corrector OFF (counter alone),No current sensor,0.0,7.943,17.47,0.0,0.0
-95 in 100,Corrector OFF (counter alone),Allegro ACS772LCB-050B,9.64,4.837,10.64,6.83,0.7089
-95 in 100,Corrector OFF (counter alone),LEM CASR 50-NP,14.08,2.566,5.64,11.83,0.8402
-95 in 100,Corrector OFF (counter alone),LEM LA 55-P,26.08,8.324,18.31,-0.84,-0.0321
-95 in 100,Corrector OFF (counter alone),TI INA228 + 0.5 mOhm shunt,7.24,1.999,4.4,13.08,1.8063
-95 in 100,Corrector OFF (counter alone),Isabellenhuette IVT-S-100,376.04,1.652,3.63,13.84,0.0368
-95 in 100,Whichever is better for each sensor,No current sensor,0.0,7.943,17.47,0.0,0.0
-95 in 100,Whichever is better for each sensor,Allegro ACS772LCB-050B,9.64,2.409,5.3,12.17,1.2629
-95 in 100,Whichever is better for each sensor,LEM CASR 50-NP,14.08,2.403,5.29,12.19,0.8657
-95 in 100,Whichever is better for each sensor,LEM LA 55-P,26.08,2.417,5.32,12.16,0.4662
-95 in 100,Whichever is better for each sensor,TI INA228 + 0.5 mOhm shunt,7.24,1.999,4.4,13.08,1.8063
-95 in 100,Whichever is better for each sensor,Isabellenhuette IVT-S-100,376.04,1.652,3.63,13.84,0.0368
+rule,mode,sensor,price_usd,reserve_percent,lost_km,km_gained,km_per_dollar,in_stock,too_small
+every part,Corrector ON,No current sensor,0.0,8.143,17.91,0.0,0.0,True,False
+every part,Corrector ON,Allegro ACS772LCB-050B,9.64,2.777,6.11,11.8,1.2245,True,True
+every part,Corrector ON,LEM CASR 50-NP,14.08,2.688,5.91,12.0,0.8523,True,False
+every part,Corrector ON,LEM LA 55-P,26.08,2.81,6.18,11.73,0.4498,False,False
+every part,Corrector ON,TI INA228 + 0.5 mOhm shunt,7.24,2.7,5.94,11.97,1.6539,False,False
+every part,Corrector ON,Isabellenhuette IVT-S-100,376.04,2.633,5.79,12.12,0.0322,True,False
+every part,Corrector OFF (counter alone),No current sensor,0.0,8.143,17.91,0.0,0.0,True,False
+every part,Corrector OFF (counter alone),Allegro ACS772LCB-050B,9.64,9.616,21.15,-3.24,-0.3361,True,True
+every part,Corrector OFF (counter alone),LEM CASR 50-NP,14.08,4.921,10.82,7.09,0.5034,True,False
+every part,Corrector OFF (counter alone),LEM LA 55-P,26.08,15.48,34.05,-16.14,-0.6189,False,False
+every part,Corrector OFF (counter alone),TI INA228 + 0.5 mOhm shunt,7.24,3.24,7.13,10.79,1.4897,False,False
+every part,Corrector OFF (counter alone),Isabellenhuette IVT-S-100,376.04,2.532,5.57,12.34,0.0328,True,False
+every part,Whichever is better for each sensor,No current sensor,0.0,8.143,17.91,0.0,0.0,True,False
+every part,Whichever is better for each sensor,Allegro ACS772LCB-050B,9.64,2.777,6.11,11.8,1.2245,True,True
+every part,Whichever is better for each sensor,LEM CASR 50-NP,14.08,2.688,5.91,12.0,0.8523,True,False
+every part,Whichever is better for each sensor,LEM LA 55-P,26.08,2.81,6.18,11.73,0.4498,False,False
+every part,Whichever is better for each sensor,TI INA228 + 0.5 mOhm shunt,7.24,2.7,5.94,11.97,1.6539,False,False
+every part,Whichever is better for each sensor,Isabellenhuette IVT-S-100,376.04,2.532,5.57,12.34,0.0328,True,False
+95 in 100,Corrector ON,No current sensor,0.0,7.943,17.47,0.0,0.0,True,False
+95 in 100,Corrector ON,Allegro ACS772LCB-050B,9.64,2.409,5.3,12.17,1.2629,True,True
+95 in 100,Corrector ON,LEM CASR 50-NP,14.08,2.403,5.29,12.19,0.8657,True,False
+95 in 100,Corrector ON,LEM LA 55-P,26.08,2.417,5.32,12.16,0.4662,False,False
+95 in 100,Corrector ON,TI INA228 + 0.5 mOhm shunt,7.24,2.406,5.29,12.18,1.6826,False,False
+95 in 100,Corrector ON,Isabellenhuette IVT-S-100,376.04,2.4,5.28,12.19,0.0324,True,False
+95 in 100,Corrector OFF (counter alone),No current sensor,0.0,7.943,17.47,0.0,0.0,True,False
+95 in 100,Corrector OFF (counter alone),Allegro ACS772LCB-050B,9.64,4.837,10.64,6.83,0.7089,True,True
+95 in 100,Corrector OFF (counter alone),LEM CASR 50-NP,14.08,2.566,5.64,11.83,0.8402,True,False
+95 in 100,Corrector OFF (counter alone),LEM LA 55-P,26.08,8.324,18.31,-0.84,-0.0321,False,False
+95 in 100,Corrector OFF (counter alone),TI INA228 + 0.5 mOhm shunt,7.24,1.999,4.4,13.08,1.8063,False,False
+95 in 100,Corrector OFF (counter alone),Isabellenhuette IVT-S-100,376.04,1.652,3.63,13.84,0.0368,True,False
+95 in 100,Whichever is better for each sensor,No current sensor,0.0,7.943,17.47,0.0,0.0,True,False
+95 in 100,Whichever is better for each sensor,Allegro ACS772LCB-050B,9.64,2.409,5.3,12.17,1.2629,True,True
+95 in 100,Whichever is better for each sensor,LEM CASR 50-NP,14.08,2.403,5.29,12.19,0.8657,True,False
+95 in 100,Whichever is better for each sensor,LEM LA 55-P,26.08,2.417,5.32,12.16,0.4662,False,False
+95 in 100,Whichever is better for each sensor,TI INA228 + 0.5 mOhm shunt,7.24,1.999,4.4,13.08,1.8063,False,False
+95 in 100,Whichever is better for each sensor,Isabellenhuette IVT-S-100,376.04,1.652,3.63,13.84,0.0368,True,False

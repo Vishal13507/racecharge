@@ -7,7 +7,7 @@ import pytest
 
 from battery_data import HERE, TEST, load_cell, load_cycle
 from core import run_cycle
-from range_model import (NO_SENSOR, compare, error_parts, load_car, load_corrector_effect,
+from range_model import (NO_SENSOR, best_to_buy_today, compare, error_parts, load_car, load_corrector_effect,
                          load_sensors, pack, ranking, reserve_percent, sensor_limits)
 
 CAR, CELL, SENSORS, EFFECT = load_car(), load_cell(), load_sensors(), load_corrector_effect()
@@ -16,7 +16,7 @@ CAR, CELL, SENSORS, EFFECT = load_car(), load_cell(), load_sensors(), load_corre
 def make_sensor(**kw):
     s = dict(name="made up for this test", price_usd=10.0, offset_a=0.0,
              offset_drift_a_per_c=0.0, gain_percent=0.0, gain_drift_percent_per_c=0.0,
-             noise_a=0.0, overload_offset_a=0.0)
+             noise_a=0.0, overload_offset_a=0.0, range_a=100.0, in_stock=1)
     return {**s, **kw}
 
 
@@ -57,6 +57,22 @@ def test_km_per_dollar_is_measured_from_having_no_sensor():
         assert r["km_gained"] == pytest.approx(none["lost_km"] - r["lost_km"])
         assert r["km_per_dollar"] == pytest.approx(r["km_gained"] / r["price_usd"])
     assert len(ranking(rows)) == 5
+
+
+def test_sensor_smaller_than_the_cars_peak_current_is_flagged():
+    car = {**CAR, "peak_pack_amps": 60}
+    rows = compare([make_sensor(range_a=59.0), make_sensor(range_a=60.0)], car, CELL, EFFECT)
+    assert [r["too_small"] for r in rows[1:]] == [True, False]
+
+
+def test_best_to_buy_today_skips_out_of_stock_and_too_small():
+    sensors = [make_sensor(name="sold out", price_usd=1.0, in_stock=0),
+               make_sensor(name="too small", price_usd=2.0, range_a=1.0),
+               make_sensor(name="buy this", price_usd=9.0)]
+    rows = compare(sensors, CAR, CELL, EFFECT)
+    assert ranking(rows)[0] == "sold out"
+    assert best_to_buy_today(rows) == "buy this"
+    assert best_to_buy_today(compare(sensors[:2], CAR, CELL, EFFECT)) is None
 
 
 def test_every_car_number_is_sourced_with_a_link_or_assumed_with_a_reason():
