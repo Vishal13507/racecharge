@@ -157,8 +157,9 @@ To use your own car or sensor, edit `car.csv` or `sensors.csv`, or change the bo
 
 ## How well the core works
 
-This is the LG cell at 25 C. Settings were chosen on four drives (UDDS, LA92, Mixed1, Mixed2). The errors below are from seven other
-drives (US06, Mixed3 to Mixed8). The pass rules were written first, and all six passed.
+This is the LG cell at 25 C. Settings were chosen on four drives (UDDS, LA92, Mixed1, Mixed2). The errors
+below are from seven other drives (US06, Mixed3 to Mixed8). The pass rules were written first, and all six
+passed.
 
 | Added on purpose | Counter alone | With corrector |
 |---|---|---|
