@@ -97,3 +97,12 @@ downloaded. The published result (0.4 km of 220 km, 0.2%) passes it with room to
 
 The pass marks, the drives and the split don't change after this is saved. A bug found later is fixed and
 written down here with its date and what it changed.
+
+---
+
+# Notes added after the plan was saved (nothing above was changed)
+
+- **26 Dec 2026, before any test drive was run.** The best resistance landed on an end of the list twice, on setup
+  drives only: 0.300 ohm for LG at -20 C and 0.010 ohm for Samsung at 40 C. As planned, the list was extended to run
+  from 0.005 to 0.500 ohm. Three cold cases picked 7200 s, the slowest corrector speed on offer. That list
+  stays as it is.

@@ -20,8 +20,9 @@ from setup_cell import (CORRECTOR_SECONDS, measure_average_volts, measure_capaci
 BATTERIES = {"LG HG2": ("LGHG2", "n"), "Samsung 30T": ("IN21700_30T", "-")}
 CELSIUS = [25, 40, 10, 0, -10, -20]
 CASES = [(battery, c) for battery in BATTERIES for c in CELSIUS]
-RESISTANCES = [0.010, 0.015, 0.020, 0.025, 0.030, 0.035, 0.040, 0.045, 0.050, 0.055, 0.060,
-               0.070, 0.080, 0.100, 0.120, 0.150, 0.200, 0.250, 0.300]  # ohm
+RESISTANCES = [0.005, 0.010, 0.015, 0.020, 0.025, 0.030, 0.035, 0.040, 0.045, 0.050, 0.055, 0.060,
+               0.070, 0.080, 0.100, 0.120, 0.150, 0.200, 0.250, 0.300, 0.350,
+               0.400, 0.500]  # ohm
 SAME = 0.01        # pass mark: sensors less than 1% of the range apart
 TESTER_AMPS = 0.075  # the lab tester's rated limit
 FILE = HERE / "results" / "wider_test.csv"
