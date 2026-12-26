@@ -10,6 +10,7 @@ Mendeley Data V1, 2018, https://doi.org/10.17632/wykht8y7tg.1, licence CC BY 4.0
 import csv
 import hashlib
 import sys
+import time
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -26,9 +27,15 @@ def get_one(row):
     """Download one file unless a good copy is already here. Return True if its hash is right."""
     path = DATA / row["filename"]
     wanted = row["sha256_published_by_mendeley"]
-    if not path.exists() or hash_of(path) != wanted:
-        urllib.request.urlretrieve(row["storage_link"], path)
-    return hash_of(path) == wanted
+    for wait in (0, 2, 5):  # a dropped connection gets two more tries
+        if path.exists() and hash_of(path) == wanted:
+            return True
+        time.sleep(wait)
+        try:
+            urllib.request.urlretrieve(row["storage_link"], path)
+        except OSError as problem:
+            print("trying again:" if wait < 5 else "gave up:", row["filename"], problem)
+    return path.exists() and hash_of(path) == wanted
 
 
 def main():
@@ -40,7 +47,7 @@ def main():
     for row, ok in zip(rows, good):
         print("ok " if ok else "BAD", row["filename"])
     # Stop loudly: a missing file must never be replaced by made-up numbers.
-    sys.exit("Some files failed the check" if not all(good) else 0)
+    sys.exit("Some files failed. Run this again: it keeps the good files and gets only the bad ones." if not all(good) else 0)
 
 
 if __name__ == "__main__":
