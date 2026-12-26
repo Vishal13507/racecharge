@@ -15,7 +15,7 @@ export default function ({ parentElement: root, data }) {
   const rows = (group) => group.batteries.map((b) =>
     `<div role="row"><p class="name" role="rowheader">${b.name} <small>${b.note}</small></p>` +
     b.results.map(square).join("") + "</div>").join("");
-  const title = (words, group) => `<div role="row"><p class="group" role="cell">${words}: passed ${group.passed} of ${group.tests}</p></div>`;
+  const title = (words, group) => `<div role="row"><p class="group" role="cell">${words}: passed ${group.passed}\u00a0of\u00a0${group.tests}</p></div>`;
   root.querySelector(".grid").innerHTML =
     `<div role="row"><span class="corner" role="columnheader"></span>${degrees.join("")}</div>` +
     title("Seen before we chose this method", data.seen) + rows(data.seen) + title("Never seen before: the fair test", data.new) + rows(data.new);

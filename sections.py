@@ -99,7 +99,7 @@ def card_numbers(sensors, car, cell, effect):
         if s["mv_per_amp"]:
             notes.append(f"Needs a converter chip. We assumed that chip reads "
                          f"{car['converter_error_mv']:g} mV wrong.")
-        badge = ("Our pick" if s["name"] == today else "Best value, sold out"
+        badge = ("Our pick, switch on" if s["name"] == today else "Best value, sold out"
                  if s["name"] == first and not row["in_stock"] else "Sold out" if not row["in_stock"]
                  else "Too small for this car" if row["too_small"] else "")
         cards.append(dict(name=s["name"], kind=s["kind"], what=KINDS.get(s["kind"], ""),

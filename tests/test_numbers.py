@@ -5,6 +5,7 @@ files. Whatever number is left over must be on the list of fixed facts (dates, s
 So a result that is changed, or a new number that nobody checked, fails. Temperatures and rule numbers count too.
 The two tables of the 17 tests are compared in test_wider.py, and the two sensor tables in test_range.py.
 """
+import ast
 import csv
 import re
 
@@ -153,6 +154,10 @@ def readme_sentences():
     yield f"The passes at {cold(thin)} are thin: a looser reserve rule also turns both into failures"
     yield f"The two passes at {cold(thin)} also hang on one assumed number"
     yield f"A car that keeps its 25 C values"
+    ranges = {round(float(r["range_km"])) for r in new}
+    assert len(ranges) == len({r["capacity_ah"] for r in new}) == 1
+    yield f"The Panasonic keeps its 25 C capacity, and a range of {ranges.pop()} km, at every temperature, because its only slow test is at 25 C"
+    yield f"{CAR['seconds_per_reading']} s between readings"
     sure = [c for c, r in row.items() if r["helped_if_truth_off_low"] == r["helped_if_truth_off_high"]]
     yield f"rule 3 could change in every row except the Panasonic at {cold(sure)}."
     gap = {c: float(row[c]["lost_low"]) - float(row[c]["lost_alone_low"]) for c in highway}
@@ -213,7 +218,7 @@ INA228|ACS772LCB-050B|ACS772|CASR 50-NP|LA 55-P|IVT-S-100|0\.5 mOhm|HG2|18650HG2
 |less than 1% of the range|under 1% of the range
 |\(about 2 km\)|has 19 hours to build up|[:?] Rules 1 and 2\.|stricter than rule 3|Rule 3 does\. If|Question \d
 |1 to 2 hours|same 0\.1% as the others|not that the charge is right to 1%
-|tested with 3\.13|250 MB|5 to 8 minutes|app shows whole km\. The road's two numbers are rounded so that they add up to 220
+|tested with 3\.13|250 MB|5 to 8 minutes|cards and bars show whole km\. The road's two numbers are rounded so that they add up to 220
 |This car needs about 1\.0 A at 80 km/h|the 220 km road with its Smart correction
 |assumed 50 ohm|64-bit|32 bits|Chromium 158, Firefox 136 and WebKitGTK 2\.52|\(20\d\d\)|3Ah|V[12],|10\.17632/\S+
 |2025 World Solar|11 MJ|1050 Wh in an hour at 80 km/h|found 16 problems|\d+%? too (low|high)|^\s*\d\.
@@ -263,9 +268,17 @@ def app_words():
     # Sentences inside the drawings' code: quoted text with spaces, without its ${...} parts and drawing commands.
     scripts = "\n".join((HERE / "web" / f"{n}.js").read_text(encoding="utf-8") for n in ("road", "drift", "cards", "yourcar", "proof"))
     scripts = re.sub(r"^\s*//.*$|<svg.*?</svg>|<[^<>]*>|path: \"[^\"]*\"", " ", scripts, flags=re.M)
-    quoted = re.findall(r"`([^`]*)`|\"([^\"\n]* [^\"\n]*)\"", scripts)
+    quoted = re.findall(r"`([^`]*)`|\"([^\"\n]*)\"", scripts)
     quoted = [re.sub(r"\$\{[^}]*\}", " # ", a or b) for a, b in quoted]
-    return plain(" ".join(pages + [limits, captions] + quoted).replace("&nbsp;", " ").replace("−", "-"))
+    quoted = [q for q in quoted if re.search(r"[A-Za-z]{2,} \S| [a-z]{2,}", q) and "translate(" not in q]
+    # The words on the road's picture, and the notes that sections.py writes.
+    on_the_road = re.findall(r'class="battery"[^>]*>([^<]*)<', (HERE / "web" / "road.html").read_text(encoding="utf-8"))
+    assert on_the_road == ["For the LG battery at 25 °C"] * 2
+    # Every text in sections.py, except the notes to programmers under each def.
+    code = list(ast.walk(ast.parse((HERE / "sections.py").read_text(encoding="utf-8"))))
+    docs = {ast.get_docstring(n, clean=False) for n in code if isinstance(n, (ast.Module, ast.FunctionDef))}
+    notes = [n.value for n in code if isinstance(n, ast.Constant) and isinstance(n.value, str) and n.value not in docs]
+    return plain(" ".join(pages + [limits, captions] + quoted + notes).replace("&nbsp;", " ").replace("−", "-"))
 
 
 def test_every_number_in_the_apps_own_words_matches_the_results():
@@ -288,7 +301,7 @@ def test_every_number_in_the_apps_own_words_matches_the_results():
     words = app_words()
     for sentence in sentences[:6] + sentences[-3:]:
         assert sentence in words, f"The app should say: {sentence}"
-    extra = (r"McMaster University, 20\d\d|Wisconsin-Madison, 2018|u00a0|/ 1000:\.1f|2 2 0 # 0|100% # %|"
+    extra = (r"height: \.5rem|utf-8|McMaster University, 20\d\d|Wisconsin-Madison, 2018|u00a0|/ 1000:\.1f|2 2 0 # 0|100% # %|"
              r"%?\.\d+f|height: 1\.5rem|k \+ 1|The app uses the 25 °C tests|degrees above 25|Below 0|Above 0|Failed \(1\), \(2\), \(3\)|19-hour|Question 2|\d\. (Beats|Sensors)|95 (in|of) 100")
     left = leftover_numbers(re.sub(extra, " ", words), sentences)
     assert not left, "Numbers nobody checked:\n" + "\n".join(left)

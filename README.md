@@ -146,8 +146,9 @@ these same drives.
 - **The car needs a thermometer on the battery,** touching a cell, and one more input to read it. If the reading is
   missing or impossible, the corrector is skipped and only the counter runs.
 - **The thermometer must be good.** If it is 2 C off, the passes at 0 C on both batteries can turn into failures.
-- **The lookup isn't enough by itself.** Capacity, voltage table and corrector speed were also set for each temperature. A car
-  that keeps its 25 C values for those passes 6 of 12, and 0 of 5 on the Panasonic. In the cold it is then up to 19% wrong.
+- **The lookup isn't enough by itself.** Voltage table and corrector speed were also set for each temperature, and so was the
+  capacity of the LG and Samsung. The Panasonic keeps its 25 C capacity, and a range of 236 km, at every temperature,
+  because its only slow test is at 25 C. A car that keeps its 25 C values for all of these passes 6 of 12, and 0 of 5 on the Panasonic. In the cold it is then up to 19% wrong.
 - **A dear sensor still isn't needed.** The $7 INA228 is never more than 1.5 km behind the $376 IVT-S, if each uses
   whichever method suits it better. The other three need the corrector: alone, they lose 24 to 39 km.
   (Checked after the results.)
@@ -197,7 +198,7 @@ streamlit run app.py        # the app
 
 The app has five sections: the 220 km road with its Smart correction switch, how small errors add up, the
 five sensors, your own car, and the proof. "Smart correction" is the voltage corrector, and "held back" is lost
-km. The app shows whole km. The road's two numbers are rounded so that they add up to 220.
+km. The road, cards and bars show whole km. The road's two numbers are rounded so that they add up to 220.
 
 The app's own tests can also press its buttons in a real browser. They are skipped without one. To run them:
 `pip install playwright` and then `playwright install chromium`.
@@ -261,7 +262,7 @@ impossible temperature, they count the amps and skip the corrector.
   case, not inside.
 - **Sensor range isn't simulated.** The app only flags a sensor that is smaller than the car's peak.
 - **Assumed numbers:** cells in series and parallel, box temperature, peak current, converter error
-  (2.4 mV), morning reset error (1.9%), and one full battery used between resets. Each reason is in `car.csv`.
+  (2.4 mV), morning reset error (1.9%), 0.1 s between readings, and one full battery used between resets. Each reason is in `car.csv`.
 - **Price is for the sensor only.** Boards, wiring, isolation and converter chips cost extra.
 - **The LA 55-P** needs a resistor at its output. I assumed 50 ohm.
 - **The app** was tested at desktop, tablet and phone sizes in Chromium 158, Firefox 136 and WebKitGTK 2.52. WebKit is Safari's

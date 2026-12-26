@@ -4,7 +4,7 @@ base = "light"
 primaryColor = "#0F7C75"
 backgroundColor = "#FFF9EE"
 secondaryBackgroundColor = "#F6ECD8"
-textColor = "#21363A"
+textColor = "#0E1B1E"  # very dark, because tables draw the names that stay in view 40% paler
 
 [client]
 toolbarMode = "minimal"

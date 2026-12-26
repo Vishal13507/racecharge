@@ -62,6 +62,16 @@ def test_the_drift_gets_the_models_numbers(sent, model):
     assert drift["percent_per_hour"] * drift["hours"] == pytest.approx(model["counted"])
 
 
+def test_counting_alone_is_never_the_better_one(model):
+    """The first bars of the chart are lower than Smart correction's line, but only because the smaller
+    errors, like the morning reset's, aren't drawn. With all of them it is worse from the first hour."""
+    cell, sensors = load_cell(), load_sensors()
+    for hour in (1, 2, 3):
+        car = {**model["car"], "hours_between_resets": hour, "battery_used_between_resets": hour / 9}
+        off = next(r for r in compare(sensors, car, cell, load_corrector_effect(), False) if r["name"] == SENSOR)
+        assert off["reserve_percent"] > model["all_on"][SENSOR]["reserve_percent"]
+
+
 def test_the_cards_get_the_models_numbers(sent, model):
     cards = sent["cards"]["cards"]
     assert {c["name"] for c in cards} == {s["name"] for s in load_sensors()}
@@ -313,7 +323,7 @@ def test_play_button_and_cards(browser, address, model):
     none = model["all_on"]["No current sensor"]["lost_km"]
     assert cards.nth(2).get_by_text(f"{round(model['off'])} km held back, not {round(none)} km").is_visible()
     badges = [cards.nth(k).locator(".badge").inner_text() for k in range(5)]
-    assert badges == ["Best value, sold out", "Too small for this car", "Our pick", "Sold out", ""]
+    assert badges == ["Best value, sold out", "Too small for this car", "Our pick, switch on", "Sold out", ""]
     squares = page.locator(".grid .cell")
     assert [squares.filter(has_text=mark).count() for mark in ("✓", "✕", "?", "no test")] == [7, 9, 1, 1]
     assert page.locator(".asks").inner_text().count("New battery") == 2  # both questions, answered apart

@@ -47,7 +47,7 @@ export default function ({ parentElement: root, data }) {
   $(".note").innerHTML = `<strong>Estimate</strong> for the ${data.sensor}, in % of a full battery. Its ` +
     `${data.offset_a.toFixed(2)} A error includes ${data.chip_a.toFixed(2)} A we assumed for the converter chip, which turns the sensor's signal into a number. ` +
     `Smart correction's ${percent(data.checked_percent)} is mostly its own error, and it doesn't grow. ` +
-    `Smaller errors add to both. Together they hold back ${Math.round(data.held_off)} km with it off and ` +
+    `Smaller errors add to both and aren't drawn, so the first bars look better than they are. Together they hold back ${Math.round(data.held_off)} km with it off and ` +
     `${Math.round(data.held_on)} km with it on.`;
   show(root.hour || last);  // the whole day at first, so the error's growth is seen without pressing play
   return () => clearInterval(root.timer);

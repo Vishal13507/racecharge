@@ -65,6 +65,10 @@ CAUSES = {"method": "Own error %", "offset": "Steady error %", "gain": "Scale er
           "capacity": "Worn battery %", "voltmeter": "Voltage reading %"}
 
 
+# Space above a table or chart, so its pop-up buttons don't cover the words there.
+GAP = "<div style='height: .5rem'></div>"
+
+
 @st.cache_data
 def read_drive(name, capacity_ah):
     return load_cycle(name, capacity_ah)
@@ -155,12 +159,14 @@ def full_table(sensors, car, cell, effect, options, changed):
                                              + ["negative side only"] * r["low_side_only"]),
                            **{CAUSES[k]: v for k, v in r["parts"].items()}}
                           for r in sorted(rows, key=lambda r: order.index(r["name"]))])
+    st.caption("Swipe or scroll the table sideways for every column.")
+    st.html(GAP)
     st.dataframe(table, hide_index=True, width="stretch",
                  column_config={"Sensor": st.column_config.TextColumn(pinned=True, width=185),
                                 "Note": st.column_config.TextColumn(width=230),
                                 **{c: st.column_config.NumberColumn(format="%.2f")
                                    for c in table.columns if c not in ("Sensor", "Note")}})
-    st.caption("Swipe or scroll the table sideways for every column. **Lost km** is the held-back distance. It takes each "
+    st.caption("**Lost km** is the held-back distance. It takes each "
                "cause from the test drive where it was worst. **Km gained** compares with no sensor on one drive at a "
                "time: the middle of the 7 drives, with the lowest and highest beside it. So it isn't one Lost km minus "
                "another. The highest is US06, which is harder than this car can drive.")
@@ -183,7 +189,9 @@ def real_drive(sensors, car, cell):
     except FileNotFoundError:
         st.warning("The battery data isn't here yet. Run `python get_data.py`, then reload.")
         return
-    st.html("<div style='height: 1.5rem'></div>")  # keeps the chart's pop-up buttons off the slider
+    hours = times[-1] / 3600
+    st.write(f"This drive lasts {hours:.1f} hours. Over a whole day, counting alone drifts much further.")
+    st.html(GAP)
     offset, gain, noise = sensor_limits(sensor, car)
     # The sensor sees pack amps; each cell's share of its error is that over the parallel cells.
     seen = (amps * (1 + gain / 100) + offset / car["cells_in_parallel"]
@@ -272,11 +280,12 @@ def main():
         st.caption("How to read the tables: Km apart is best against worst of the five sensors, with Smart correction on. "
                    "Question 2 puts the worst sensor with it on against the best one with it off. Failed (1), (2), (3): "
                    "sensors too different, too different after a 19-hour day, or some sensor does better without "
-                   "it. Before: the older method, with no thermometer. Swipe or scroll a table sideways for every column.")
+                   "it. Before: one fixed resistance for each test temperature, with no lookup during the drive. Swipe or scroll a table sideways for every column.")
         for title, group in (("Two batteries we had seen before", seen),
                              ("The new battery, the fair test", new)):
             st.markdown(f"**{title}:** passed {group['passed']} of {group['tests']}")
             table = pd.DataFrame(group["table"])
+            st.html(GAP)
             st.dataframe(table, hide_index=True, width="stretch",
                          height=35 * (len(table) + 1) + 3,  # every row, no scrolling
                          column_config={"Battery": st.column_config.TextColumn(pinned=True, width=135),
