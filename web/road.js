@@ -81,7 +81,7 @@ export default function ({ parentElement: root, data }) {
   function settle(on) {  // the ends of the slide are the model's exact figures
     draw(heldFor(on));
     const km = wholeKm(total, heldFor(on));
-    $(".spoken").textContent = `Safe distance ${km.safe} km. Held back ${km.held} km.`;
+    $(".spoken").textContent = `Safe distance ${km.safe} km. Held back ${km.held} km. For the LG battery at 25 °C.`;
     $(".gain").hidden = !on;
   }
 

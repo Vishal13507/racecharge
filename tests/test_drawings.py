@@ -217,6 +217,32 @@ def test_phone_shows_the_number_between_switch_and_road(browser, address):
     assert road_box["y"] + road_box["height"] < 844  # all of it on one phone screen
 
 
+@pytest.mark.parametrize("width", [1400, 390])
+def test_names_the_battery_without_a_tap(browser, address, width):
+    """The result fails on other batteries and in the cold, so say which one this is."""
+    page = open_road(browser, address, width)
+    note = page.locator("svg.road:visible .battery")
+    assert note.text_content() == "For the LG battery at 25 °C"
+    # It sits on the road's picture and covers none of its other words.
+    box, picture = note.bounding_box(), page.locator("svg.road:visible").bounding_box()
+    assert picture["x"] <= box["x"] and box["x"] + box["width"] <= picture["x"] + picture["width"]
+    assert box["y"] + box["height"] <= picture["y"] + picture["height"]
+    for other in page.locator("svg.road:visible .lines text").all():
+        o = other.bounding_box()
+        assert (box["x"] + box["width"] <= o["x"] or o["x"] + o["width"] <= box["x"]
+                or box["y"] + box["height"] <= o["y"] or o["y"] + o["height"] <= box["y"]), other.text_content()
+
+    best = page.locator(".best")
+    assert "On the LG battery at 25 °C, the choice barely matters" in best.inner_text()
+    energy = page.get_by_role("slider", name="Energy")
+    before = page.locator(".says.on").inner_text()
+    energy.focus()
+    page.keyboard.press("End")  # another car, still the same battery data
+    page.wait_for_function("old => ![...document.querySelectorAll('*')].some(e => e.shadowRoot && "
+                           "e.shadowRoot.querySelector('.says.on')?.innerText === old)", arg=before)
+    assert "On the LG battery at 25 °C, the choice" in best.inner_text()
+
+
 def test_play_button_and_cards(browser, address, model):
     page = open_road(browser, address)
     page.locator(".play").click()

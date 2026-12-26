@@ -27,7 +27,7 @@ h1 { font-size: 2.9rem; font-weight: 800; letter-spacing: -.02em; line-height: 1
 /* The road */
 .road { display: block; width: 100%; height: auto; background: #EAF4F1; }
 .road text { font-family: inherit; fill: #21363A; font-weight: 700; font-size: 16px; }
-.road .small { font-size: 14px; font-weight: 400; }
+.road .small, .road .battery { font-size: 14px; font-weight: 400; }
 .road .callout text { fill: #A83A26; }
 .tall { display: none; }
 
@@ -62,7 +62,7 @@ h1 { font-size: 2.9rem; font-weight: 800; letter-spacing: -.02em; line-height: 1
   .panel { grid-template-columns: 1fr; grid-template-areas: "switch" "results" "road" "gain" "explain"; }
   .results { padding: 0 1.75rem 1.1rem; }
   .explain { padding: 1rem 1.75rem 1.1rem; } .gain { padding: 1rem 1.75rem 0; }
-  .wide text { font-size: 22px; } .wide .small { font-size: 20px; }
+  .wide text { font-size: 22px; } .wide .small, .wide .battery { font-size: 20px; }
 }
 @container (max-width: 700px) {
   h1 { font-size: 1.9rem; }

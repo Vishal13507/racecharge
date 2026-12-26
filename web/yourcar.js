@@ -12,5 +12,5 @@ export default function ({ parentElement: root, data }) {
   root.querySelector(".best").innerHTML = `<strong>Estimate</strong> with the ${data.sensor}. ` +
     (data.best ? `Best sensor to buy: <strong>${data.best}</strong>. `
       : "No sensor here helps, was in stock and is big enough for this car. ") +
-    `With the switch on, the choice ${matters}: all five are within ${data.apart_km.toFixed(1)} km.`;
+    `On the LG battery at 25 °C, the choice ${matters} with the switch on: all five are within ${data.apart_km.toFixed(1)} km.`;
 }
