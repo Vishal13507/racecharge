@@ -1,0 +1,61 @@
+.wrap { container-type: inline-size; color: #21363A; font-family: var(--st-font), sans-serif; line-height: 1.45; }
+.wrap * { box-sizing: border-box; margin: 0; }
+
+.brand { font-weight: 700; color: #0F6B65; font-size: 1.05rem; }
+h1 { font-size: 2.9rem; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; text-wrap: balance; }
+.intro { font-size: 1.25rem; margin: .5rem 0 1.25rem; }
+
+.panel { background: #EAF4F1; border-radius: 28px; overflow: hidden; }
+
+/* The switch */
+.control { display: flex; align-items: center; gap: 1.5rem; padding: 1.25rem 1.75rem; background: #fff; }
+.switch { display: flex; align-items: center; gap: 1rem; border: 0; background: none; padding: .25rem; margin-left: -.25rem;
+  border-radius: 999px; cursor: pointer; color: inherit; font: inherit; text-align: left; flex: none; }
+.switch:focus-visible { outline: 4px solid #21363A; outline-offset: 4px; }
+.track { flex: none; position: relative; width: 108px; height: 56px; border-radius: 28px; background: #6B777A; transition: background .4s; }
+.word { position: absolute; top: 0; line-height: 56px; right: 16px; color: #fff; font-weight: 800; font-size: 1.1rem; }
+.knob { position: absolute; top: 5px; left: 5px; width: 46px; height: 46px; border-radius: 50%; background: #fff;
+  box-shadow: 0 2px 5px #21363A55; transition: transform .4s; }
+[aria-checked="true"] .track { background: #0F7C75; }
+[aria-checked="true"] .knob { transform: translateX(52px); }
+[aria-checked="true"] .word { right: auto; left: 20px; }
+.name { font-size: 1.6rem; font-weight: 800; line-height: 1.1; }
+.explain { font-size: 1.1rem; }
+
+/* The road */
+.road { display: block; width: 100%; height: auto; }
+.road text { font-family: inherit; fill: #21363A; font-weight: 700; font-size: 16px; }
+.road .small { font-size: 14px; font-weight: 400; }
+.road .callout text { fill: #A83A26; }
+.tall { display: none; }
+
+/* The two answers */
+.results { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; padding: 1.25rem 1.75rem 1.5rem; background: #fff; }
+.results dt { font-size: 1.15rem; font-weight: 700; display: flex; align-items: center; gap: .6rem; }
+.results i { width: 44px; height: 18px; border-radius: 5px; background: #0F7C75; }
+.held i { background: repeating-linear-gradient(90deg, #E8705A 0 6px, #FFF1E4 6px 11px); outline: 1.5px solid #B23F2A; }
+.results dd { font-size: 1.5rem; font-weight: 700; line-height: 1.15; }
+.results b { font-size: 3.4rem; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.safe dd { color: #0F6B65; } .held dd { color: #A83A26; }
+.results .hint { font-size: 1rem; font-weight: 400; color: #21363A; }
+
+.notes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; padding: 1.25rem 1.75rem 0; font-size: .98rem; }
+.notes strong { display: block; }
+
+/* Read aloud by screen readers, not shown */
+.spoken, .store { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* Tablets: the drawing shrinks, so its words must grow to stay readable. */
+@container (max-width: 950px) { .wide text { font-size: 22px; } .wide .small { font-size: 20px; } }
+@container (max-width: 700px) {
+  h1 { font-size: 1.9rem; }
+  .intro { font-size: 1.05rem; margin-bottom: .9rem; }
+  .wide { display: none; } .tall { display: block; }
+  .control { flex-direction: column; align-items: flex-start; gap: .4rem; padding: .9rem 1rem; }
+  .name { font-size: 1.35rem; } .explain { font-size: 1rem; min-height: 2.9em; }
+  .results { padding: .9rem 1rem 1rem; gap: .75rem; }
+  .results dt { font-size: 1rem; gap: .4rem; } .results i { width: 28px; height: 14px; }
+  .results b { font-size: 2.3rem; } .results dd { font-size: 1.1rem; } .results .hint { font-size: .9rem; }
+  .notes { grid-template-columns: 1fr; gap: .9rem; padding: 1.1rem 1rem 0; }
+}
+@media (prefers-reduced-motion: reduce) { .track, .knob { transition: none; } }

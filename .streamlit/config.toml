@@ -1,0 +1,14 @@
+# Colours for the whole app: cream page, teal main colour, dark text.
+[theme]
+base = "light"
+primaryColor = "#0F7C75"
+backgroundColor = "#FFF9EE"
+secondaryBackgroundColor = "#F6ECD8"
+textColor = "#21363A"
+
+[client]
+toolbarMode = "minimal"
+
+[browser]
+# The page then contacts no other site.
+gatherUsageStats = false

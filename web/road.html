@@ -1,0 +1,80 @@
+<!-- Section 1. road.js fills in every number. All drawings are original. -->
+<section class="wrap">
+  <p class="brand">RaceCharge</p>
+  <h1>How far can this solar car safely go?</h1>
+  <p class="intro">Its battery gauge can be wrong, so the driver keeps some distance back.</p>
+
+  <div class="panel">
+    <div class="control">
+      <button class="switch" role="switch" aria-checked="false" aria-describedby="explain">
+        <span class="track"><span class="word"></span><span class="knob"></span></span>
+        <span class="name">Smart correction</span>
+      </button>
+      <p class="explain" id="explain"></p>
+    </div>
+
+    <!-- The same road drawn twice: one long road for wide screens, a folded one for phones.
+         Bottom to top: edge, coral, cream stripes, then teal, which covers the safe part. -->
+    <svg class="road wide" viewBox="0 0 1140 350" aria-hidden="true">
+      <circle cx="150" cy="82" r="58" fill="#FFE7A8"/><circle cx="150" cy="82" r="38" fill="#FFCF5C"/>
+      <g fill="#fff">
+        <path d="M388 84h104a16 16 0 0 0 0-32 14 14 0 0 0-10 3 30 30 0 0 0-56-4 20 20 0 0 0-38 33z"/>
+        <path d="M716 62h78a13 13 0 0 0 0-26 11 11 0 0 0-7 2 23 23 0 0 0-43-3 16 16 0 0 0-28 27z"/>
+      </g>
+      <path fill="#D3E6D6" d="M0 176C130 110 250 104 380 150S640 200 780 140s250-44 360 0v210H0z"/>
+      <g class="trees">
+        <use href="#tree" x="62" y="196"/><use href="#tree" x="404" y="176"/><use href="#tree" x="436" y="188"/>
+        <use href="#tree" x="640" y="228"/><use href="#tree" x="746" y="222"/><use href="#tree" x="776" y="214"/>
+      </g>
+      <path fill="#F8E3B4" d="M0 208C160 150 300 158 430 194S690 246 820 200 1010 170 1140 200V350H0z"/>
+      <path fill="#F3D79C" d="M0 318c200-22 380 2 560 2s380-26 580-8v38H0z"/>
+      <g class="lines"></g>
+    </svg>
+    <svg class="road tall" viewBox="0 0 360 336" aria-hidden="true">
+      <path fill="#F8E3B4" d="M0 0h360v336H0z"/>
+      <path fill="#F3D79C" d="M0 204c80-20 140 10 210 4s100-18 150-10v138H0z"/>
+      <g class="trees">
+        <use href="#tree" x="180" y="116"/><use href="#tree" x="216" y="116"/><use href="#tree" x="106" y="218"/>
+      </g>
+      <g class="lines"></g>
+    </svg>
+
+    <dl class="results">
+      <div class="safe"><dt><i></i>Safe distance</dt><dd><b class="safe-km"></b> km</dd>
+        <dd class="hint"><strong>Estimate:</strong> the driver can plan on this.</dd></div>
+      <div class="held"><dt><i></i>Held back</dt><dd><b class="held-km"></b> km</dd>
+        <dd class="hint"><strong>Estimate:</strong> kept in case the gauge is wrong.</dd></div>
+    </dl>
+    <p class="spoken" aria-live="polite"></p>
+  </div>
+
+  <div class="notes">
+    <p><strong>Current sensor on this road</strong><span class="note-sensor"></span></p>
+    <p><strong>These are estimates</strong>They come from lab tests of one battery type at 25&nbsp;°C and some
+      assumed car numbers, not from a road test.</p>
+    <p><strong>Assumed converter chip error</strong><span class="note-chip"></span></p>
+  </div>
+
+  <!-- The solar car. Its nose is at 0,0 and it points right. road.js copies it onto each road. -->
+  <svg width="0" height="0" class="store" aria-hidden="true">
+    <g id="tree"><path d="M0 0V-22" stroke="#8A6A4A" stroke-width="4"/><ellipse cy="-31" rx="13" ry="16" fill="#8DB99A"/></g>
+    <g id="car">
+      <ellipse cx="-82" cy="4" rx="84" ry="5" fill="#21363A" opacity=".25"/>
+      <!-- bubble window and driver first, so the body covers their lower edge -->
+      <path fill="#CBE9EC" stroke="#21363A" stroke-width="2.800" d="M-80-48C-74-70-62-78-48-76-32-73-21-58-15-28z"/>
+      <path fill="#1E5673" d="M-68-44C-66-54-58-57-50-57S-36-53-34-44z"/>
+      <circle cx="-49" cy="-62" r="9.500" fill="#E8705A"/><path fill="#21363A" d="M-49-66h8.700a9.500 9.500 0 0 1 .4 6h-7z"/>
+      <!-- body, yellow side stripe, solar panels, outline, front light -->
+      <path fill="#FFFDF7" d="M-170-30C-146-46-116-53-84-53-46-53-14-42 0-20-4-12-14-9-28-9H-136C-152-10-164-18-170-30z"/>
+      <path fill="#F4B73F" d="M-167-25C-112-19-54-17 0-20-4-12-14-9-28-9H-136C-150-10-161-16-167-25z"/>
+      <path fill="#1E5673" d="M-166-32C-144-47-116-53-84-53L-80-37C-108-37-134-33-156-25z"/>
+      <path stroke="#A9D6E6" stroke-width="1.600" fill="none"
+        d="M-161-28.500C-138-40-112-45-82-45M-146-42-138-30.500M-126-48-119-34.500M-105-52-100-37"/>
+      <path fill="none" stroke="#21363A" stroke-width="2.800" stroke-linejoin="round"
+        d="M-170-30C-146-46-116-53-84-53-46-53-14-42 0-20-4-12-14-9-28-9H-136C-152-10-164-18-170-30z"/>
+      <circle cx="-9" cy="-24" r="3.500" fill="#FFCF5C" stroke="#21363A" stroke-width="1.500"/>
+      <g class="wheel" transform="translate(-130 -10)"><circle r="13" fill="#21363A"/><circle r="6.5" fill="#FFF9EE"/><path d="M0-6.5V6.5M-6.500 0H6.500" stroke="#21363A" stroke-width="2"/></g>
+      <g class="wheel" transform="translate(-36 -10)"><circle r="13" fill="#21363A"/><circle r="6.5" fill="#FFF9EE"/><path d="M0-6.5V6.5M-6.500 0H6.500" stroke="#21363A" stroke-width="2"/></g>
+    </g>
+  </svg>
+</section>

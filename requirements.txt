@@ -3,5 +3,5 @@ scipy
 pandas
 matplotlib
 altair
-streamlit>=1.50
+streamlit>=1.51
 pytest
