@@ -2,6 +2,8 @@
 
 LG 18650HG2 Li-ion Battery Data, P. Kollmeyer, M. Naguib, M. Skells, McMaster University,
 Mendeley Data V2, 2020, https://doi.org/10.17632/b5mj79w5w9.2, licence CC BY 4.0.
+Samsung INR21700 30T 3Ah Li-ion Battery Data, P. Kollmeyer, M. Skells, McMaster University,
+Mendeley Data V2, 2023, https://doi.org/10.17632/9xyvy2njj3.2, licence CC BY 4.0.
 """
 import csv
 import hashlib
