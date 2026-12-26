@@ -154,6 +154,7 @@ these same drives.
 lab tester were off by its full rated limit (1.2 to 6.4% of charge by the end of the longest drive), rule 3 could
 change in every row except the Panasonic at -20 C. The Panasonic's Readme gives no tester accuracy, so I assumed the same 0.1% as
 the others. The passes at 0 C are thin: a looser reserve rule also turns both into failures.
+The Panasonic's failure at 25 C is close too: only the IVT-S does better alone, by 0.2 km.
 
 LG at 40 C has only two usable test drives and Samsung at 40 C has four, so those passes are weaker. The Panasonic drives
 stop at 13 to 42% charge below 10 C, so an almost empty cold cell wasn't tested. All numbers:
@@ -240,6 +241,8 @@ impossible temperature, they count the amps and skip the corrector.
 - **One corrector speed for all.** If each sensor gets its own best speed, the IVT-S improves to 3.7 lost
   km and the spread grows from 0.4 to 1.4 km. That is still under 1% of the range.
 - **The no-sensor case could be tuned better,** which would shrink every km gained.
+- **The reserve is a little cautious.** It adds up each cause's worst moment. Pushing all the errors at once in a full
+  simulation of eight cases gave up to 1% of charge less, and 1.4% less for the Panasonic at -20 C.
 - **The reserve counts errors both ways.** The biggest one (2.06%) is reading too low, which is the safe
   side. The biggest reading too high is 1.50%.
 - **The thermometer isn't in the km.** Its error is only checked as an extra (2 C off), and the lab's sat on the cell's

@@ -141,9 +141,9 @@ def judge(case, true_cell, used_cell, labels):
         cheapest_behind_dearest_km=better[np.argmin(price)] - better[np.argmax(price)])
 
 
-def run_all(cases=CASES):
+def run_all(cases=CASES, settings=None):
     """Every case before and after the lookup, with its own settings, then with its battery's 25 C ones."""
-    settings = find_settings(cases)
+    settings = settings or find_settings(cases)
     jobs = []
     for now, method in ((0, "fixed"), (1, "looked up")):
         jobs += [(c, settings[c][now], settings[c][now], dict(resistance=method, settings="own"))
