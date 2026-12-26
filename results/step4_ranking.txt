@@ -1,5 +1,5 @@
 Battery 27.8 Ah, 2882 Wh, 220 km on battery alone
-Lost km: the reserve for the hardest test drive. Gained km: the middle of the 7 test drives, against no sensor on the same drive.
+Lost km: the reserve, with each cause taken from its worst test drive. Gained km: the middle of the 7 test drives, against no sensor on the same drive.
 The top of each range is US06, which draws 2.7 A per cell on average. This car needs about 1.0 A at 80 km/h.
 
 === Reserve rule: every part. Every sensor that meets its datasheet: all limits add up the bad way at once.

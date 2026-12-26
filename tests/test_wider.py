@@ -108,9 +108,16 @@ def test_the_fixed_resistance_still_gives_the_results_published_before(fresh):
     assert len(old) == 22 and old.keys() == before.keys()
     for key, r in before.items():
         assert (r["result"] == "passed") == (old[key]["holds"] == "True"), key
-        for column in ("spread_km", "spread_long_day_km", "lost_low", "lost_high", "lost_alone_low",
-                       "corrector_own_error"):
-            assert float(old[key][column]) == pytest.approx(r[column], abs=2e-4), (key, column)
+        for column in set(old[key]) & set(r):  # every column both files have
+            if isinstance(r[column], float):
+                assert float(old[key][column]) == pytest.approx(r[column], abs=2e-4), (key, column)
+            else:
+                assert old[key][column] == str(r[column]), (key, column)
+        for before_name, name in (("mark_1_same", "rule_1_same"), ("mark_2_long_day", "rule_2_long_day"),
+                                  ("mark_3_worth_using", "rule_3_worth_using")):
+            assert old[key][before_name] == str(r[name]), (key, name)
+        for before_name, name in (("holds_95_in_100", "result_95_in_100"), ("holds_cold_sensors", "result_cold_sensors")):
+            assert (old[key][before_name] == "True") == (r[name] == "passed"), (key, name)
 
 
 def test_first_row_is_the_apps_result(now):
@@ -211,12 +218,32 @@ def test_reserve_matches_a_full_simulation_in_every_case(settings, readme):
             f"Samsung and {worst_case[2]:.0f}% on the Panasonic") in readme
 
 
+def test_which_way_the_highway_drive_fools_it(settings, readme):
+    signs = {}
+    for c in (25, 10, -10, -20):
+        cell = settings[NEW, c][1]
+        drives = drives_of((NEW, c), "test", cell["capacity_ah"])
+        worst = max((run_in_c(*d[:4], 1.0, cell) - d[4] for n, d in drives.items() if n.startswith("HWF")),
+                    key=lambda e: np.abs(e).max())
+        k = np.abs(worst).argmax()
+        assert k > 0.6 * len(worst), c  # near the end
+        signs[c] = worst[k] > 0
+    assert signs == {25: False, 10: False, -10: True, -20: True}
+    assert "too low near the end at 25 and 10 C, and too high at -10 and -20 C" in readme
+
+
 def test_the_passes_at_0_c_hang_on_the_assumed_morning_reset_error(settings, readme, monkeypatch):
     better_night = {**load_car(), "reset_error_percent": 1.4}  # car.csv: a night may remove up to 0.5 of the 1.9
     monkeypatch.setattr(w, "load_car", lambda: better_night)
-    for case in (("LG HG2", 0), ("Samsung 30T", 0)):
-        assert w.judge(case, settings[case][1], settings[case][1], {})["result"] == "failed (3)"
-    assert "could bring it down to 1.4%, and then both turn into failures" in readme
+    old = [c for c in w.CASES if c[0] != NEW]
+    with Pool() as pool:
+        rows = dict(zip(old, pool.starmap(w.judge, [(c, settings[c][1], settings[c][1], {}) for c in old], chunksize=1)))
+    assert rows["LG HG2", 0]["result"] == rows["Samsung 30T", 0]["result"] == "failed (3)"
+    assert sum(r["result"] == "passed" for r in rows.values()) == 5
+    assert "could bring it down to 1.4%, and then both turn into failures: 5 of 12" in readme
+    assert sum(r["beats_best_sensor_alone"] == "yes" for r in rows.values()) == 6
+    assert rows["LG HG2", -20]["beats_best_sensor_alone"] == rows["Samsung 30T", -10]["beats_best_sensor_alone"] == "no"
+    assert "yes in 6 of 12 instead of 8, because LG at -20 C and Samsung at -10 C flip too" in readme
 
 
 def test_readme_tables_match_the_results(fresh):

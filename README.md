@@ -32,7 +32,8 @@ The LG cell at 25 C:
   assumed 56 A peak.
 - All five gain about the same, so the ranking is mostly a price list.
 
-**Lost km** is the range behind the reserve you must keep, sized for the hardest test drive.
+**Lost km** is the range behind the reserve you must keep, with each cause of error taken from the test drive
+where it was worst.
 **Km gained** is measured against having no current sensor (always assuming the same average current)
 on the same drive. The number is the middle of seven test drives, with the lowest and highest beside it.
 The highest is US06, which draws 2.7 A per cell on average. This car needs about 1.0 A at 80 km/h, so
@@ -161,7 +162,7 @@ The Panasonic's failure at 25 C is close too: only the IVT-S does better alone, 
 
 **The two passes at 0 C also hang on one assumed number,** the 1.9% morning reset error in `car.csv`. It only makes the
 counter alone look worse. A whole night's rest could bring it down to 1.4%, and then both turn into failures: 5 of 12
-instead of 7. Both that 1.9% and the 1.2% capacity error were worked out with the help of the LG's test drives. No setting of the
+instead of 7. Question 2 would then be yes in 6 of 12 instead of 8, because LG at -20 C and Samsung at -10 C flip too. Both that 1.9% and the 1.2% capacity error were worked out with the help of the LG's test drives. No setting of the
 corrector was.
 
 LG at 40 C has only two usable test drives and Samsung at 40 C has four, so those passes are weaker. An almost empty cold cell
@@ -295,4 +296,6 @@ for one piece on 25 December 2026.
 ## AI helped
 
 An AI assistant (Claude) wrote most of this code, the tests and this README, from a plan by Sai Vishal
-Bejjanki. A second AI session reviewed it and found 16 problems. They were fixed, or are listed above.
+Bejjanki. A second AI session reviewed it and found 16 problems. In a last check, new AI sessions read the code
+and used the app as a first-time visitor would. The worst thing they found was a false sentence on this page, about the unused
+highway drives. Everything they found was fixed, or is listed above.

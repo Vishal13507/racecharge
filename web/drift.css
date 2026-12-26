@@ -31,4 +31,5 @@
   .flow { grid-template-columns: 1fr; gap: 1.6rem; }
   .flow li + li::before { right: 50%; top: auto; bottom: calc(100% + .65rem); transform: translateX(50%) rotate(135deg); }
 }
+@container (max-width: 345px) { .legend small { font-size: .8rem; } }
 @media (prefers-reduced-motion: reduce) { .bar { transition: none; } }

@@ -20,7 +20,7 @@ export default function ({ parentElement: root, data }) {
       </summary>
       <div class="body">
         <p>${c.what}</p>
-        <p>With Smart correction on, having this sensor instead of no sensor at all saves about ${Math.round(c.gained[1])} km on the middle lab drive, and ${Math.round(c.gained[2])} km on the hardest.</p>
+        <p>With Smart correction on, having this sensor instead of no sensor at all saves about ${Math.round(c.gained[1])} km on the middle lab drive, and ${Math.round(c.gained[2])} km on US06, the hardest.</p>
         ${c.notes.map((n) => `<p>${n}</p>`).join("")}
         <p>Price read ${c.date}. ${links("Price", c.prices)}, ${links("Datasheet", c.datasheets)}</p>
       </div>

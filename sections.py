@@ -63,6 +63,7 @@ def drift_numbers(sensors, car, cell, effect, name=SENSOR):
     checked = parts_with_corrector(sensor, car, worst_drive(effect))
     return dict(sensor=name, hours=round(car["hours_between_resets"]), offset_a=offset,
                 held_off=held_back(sensor, car, cell, effect, False),
+                held_on=held_back(sensor, car, cell, effect, True),
                 chip_a=car["converter_error_mv"] / sensor["mv_per_amp"],
                 percent_per_hour=counted / car["hours_between_resets"], counted_percent=counted,
                 # The voltage check stops the growth, but has an error of its own ("method").
@@ -77,13 +78,17 @@ def card_numbers(sensors, car, cell, effect):
     off = {r["name"]: r for r in compare(sensors, car, cell, effect, False)}
     on = {r["name"]: r for r in compare(sensors, car, cell, effect, True)}
     rows = list(on.values())
-    today, first = best_to_buy_today(rows), ranking(rows)[0]
+    today, first, no_sensor = best_to_buy_today(rows), ranking(rows)[0], rows[0]["lost_km"]
     cards = []
     for s in sorted(sensors, key=lambda s: s["price_usd"]):
         row = on[s["name"]]
         notes = []
         if s["name"] == today:
             notes.append("Our pick because it is the best value of those in stock and big enough for this car.")
+        if off[s["name"]]["lost_km"] > no_sensor:
+            notes.append(f"With Smart correction off it does worse than no sensor at all: "
+                         f"{off[s['name']]['lost_km']:.0f} km held back, not {no_sensor:.0f} km. No sensor means guessing "
+                         "from voltage, temperature and an average current.")
         if not row["in_stock"]:
             notes.append(f"Out of stock: {s['stock_note']}.")
         if row["too_small"]:
@@ -95,7 +100,8 @@ def card_numbers(sensors, car, cell, effect):
             notes.append(f"Needs a converter chip. We assumed that chip reads "
                          f"{car['converter_error_mv']:g} mV wrong.")
         badge = ("Our pick" if s["name"] == today else "Best value, sold out"
-                 if s["name"] == first and not row["in_stock"] else "")
+                 if s["name"] == first and not row["in_stock"] else "Sold out" if not row["in_stock"]
+                 else "Too small for this car" if row["too_small"] else "")
         cards.append(dict(name=s["name"], kind=s["kind"], what=KINDS.get(s["kind"], ""),
                           price=s["price_usd"], badge=badge, notes=notes,
                           held_off=off[s["name"]]["lost_km"], held_on=row["lost_km"],
@@ -139,6 +145,9 @@ def proof_numbers():
             same=sum(r["sensors_about_the_same"] != "no" for r in mine),
             no_long_day=sum("not tested" in r["sensors_about_the_same"] for r in mine),
             beats=sum(r["beats_best_sensor_alone"] == "yes" for r in mine),
+            # km held back in the worst case with it on, and by the best sensor with it off: lowest and highest
+            worst_on=[f([float(r["lost_high"]) for r in mine]) for f in (min, max)],
+            best_off=[f([float(r["lost_alone_low"]) for r in mine]) for f in (min, max)],
             batteries=[dict(name=b, note=note, results=[result.get((b, c), "no test") for c in celsius])
                        for b, note in NOTES.items() if (b == NEW_BATTERY) == is_new],
             table=[{"Battery": r["battery"], "°C": int(r["celsius"]), "Result": r["result"],

@@ -45,10 +45,10 @@ export default function ({ parentElement: root, data }) {
   $(".chart").setAttribute("aria-label", `Gauge error by hour. Counting alone grows to ` +
     `${percent(data.counted_percent)} of a full battery. With Smart correction it stays near ${percent(data.checked_percent)}.`);
   $(".note").innerHTML = `<strong>Estimate</strong> for the ${data.sensor}, in % of a full battery. Its ` +
-    `${data.offset_a.toFixed(2)} A error includes ${data.chip_a.toFixed(2)} A we assumed for the converter chip. ` +
-    `Smart correction's ${percent(data.checked_percent)} is mostly its own error, so counting alone is closer for the first ` +
-    `${Math.floor(data.checked_percent / data.percent_per_hour)} hours. Other errors add to this one, and together they hold back ` +
-    `${Math.round(data.held_off)} km.`;
-  show(root.hour || last);  // the whole day at first: for the first hours counting alone looks better
+    `${data.offset_a.toFixed(2)} A error includes ${data.chip_a.toFixed(2)} A we assumed for the converter chip, which turns the sensor's signal into a number. ` +
+    `Smart correction's ${percent(data.checked_percent)} is mostly its own error, and it doesn't grow. ` +
+    `Smaller errors add to both. Together they hold back ${Math.round(data.held_off)} km with it off and ` +
+    `${Math.round(data.held_on)} km with it on.`;
+  show(root.hour || last);  // the whole day at first, so the error's growth is seen without pressing play
   return () => clearInterval(root.timer);
 }

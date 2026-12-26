@@ -107,6 +107,11 @@ def test_a_broken_file_shows_a_message_and_not_a_crash(monkeypatch):
 
 # ---------- The redesign ----------
 
+# The table's causes have plainer names now.
+NEW_NAMES = {"Method %": "Own error %", "Offset %": "Steady error %", "Gain %": "Scale error %",
+             "Capacity %": "Worn battery %", "Voltmeter %": "Voltage reading %"}
+
+
 def test_the_lookup_barely_moved_the_apps_figures(app):
     """old_app_figures.json was saved from the first app, before the redesign and the temperature lookup.
 
@@ -120,7 +125,7 @@ def test_the_lookup_barely_moved_the_apps_figures(app):
         for sensor, figures in old[method].items():
             uses_corrector = on or sensor == "No current sensor"
             for name, value in figures.items():
-                shown = now[sensor][name]
+                shown = now[sensor][NEW_NAMES.get(name, name)]
                 if value is None:
                     assert shown is None or shown != shown
                     continue

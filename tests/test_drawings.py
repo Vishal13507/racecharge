@@ -287,10 +287,8 @@ def test_play_button_and_cards(browser, address, model):
     # Before play it shows the whole day. At hour 1 counting alone looks better, which is the wrong message.
     assert page.locator(".hour").inner_text() == "Hour 9 of 9"
     assert page.locator(".wrong").inner_text().startswith(f"{model['counted']:.1f}% wrong")
-    per_hour = model["counted"] / 9
-    assert 2 * per_hour < model["checked"] < 3 * per_hour
     note = page.locator(".note").inner_text()
-    assert "closer for the first 2 hours" in note and f"hold back {round(model['off'])} km" in note
+    assert f"hold back {round(model['off'])} km with it off and {round(model['on'])} km with it on" in note
     page.locator(".play").click()
     assert page.locator(".hour").inner_text() == "Hour 1 of 9"
     page.get_by_text("Hour 9 of 9").wait_for(timeout=8000)
@@ -310,7 +308,12 @@ def test_play_button_and_cards(browser, address, model):
     assert cards.nth(2).get_by_text("Our pick because it is the best value").is_visible()
     gained = model["all_on"][SENSOR]
     assert cards.nth(2).get_by_text(f"about {round(gained['km_gained'])} km on the middle lab drive, and "
-                                    f"{round(gained['gained_high'])} km on the hardest").is_visible()
+                                    f"{round(gained['gained_high'])} km on US06, the hardest").is_visible()
+    # Counting alone, our pick is worse than having no sensor. Its card must say so.
+    none = model["all_on"]["No current sensor"]["lost_km"]
+    assert cards.nth(2).get_by_text(f"{round(model['off'])} km held back, not {round(none)} km").is_visible()
+    badges = [cards.nth(k).locator(".badge").inner_text() for k in range(5)]
+    assert badges == ["Best value, sold out", "Too small for this car", "Our pick", "Sold out", ""]
     squares = page.locator(".grid .cell")
     assert [squares.filter(has_text=mark).count() for mark in ("✓", "✕", "?", "no test")] == [7, 9, 1, 1]
     assert page.locator(".asks").inner_text().count("New battery") == 2  # both questions, answered apart
@@ -341,3 +344,13 @@ def test_says_so_when_no_distance_is_safe(browser, address):
     box.press("Enter")
     page.get_by_text("With errors this big, no distance is safe.").wait_for(timeout=8000)
     assert "barely matters" not in page.locator(".best").inner_text()
+
+
+def test_an_off_toggle_can_be_seen(browser, address):
+    page = open_road(browser, address)
+    page.locator("summary", has_text="Full table").click()
+    toggle = page.locator("[data-testid=stCheckbox]").last
+    toggle.locator("label").click()  # off, with the pointer still on it: it used to turn cream on white
+    page.wait_for_timeout(1500)
+    track = toggle.locator("label > div").first
+    assert track.evaluate("e => getComputedStyle(e).backgroundColor") == "rgb(110, 127, 130)"

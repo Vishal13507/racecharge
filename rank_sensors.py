@@ -72,7 +72,7 @@ def main():
     car, cell, sensors, effect = load_car(), load_cell(), load_sensors(), load_corrector_effect()
     p = pack(car, cell)
     print(f"Battery {p['amp_hours']:.1f} Ah, {p['wh']:.0f} Wh, {p['km']:.0f} km on battery alone")
-    print("Lost km: the reserve for the hardest test drive. Gained km: the middle of the 7 test "
+    print("Lost km: the reserve, with each cause taken from its worst test drive. Gained km: the middle of the 7 test "
           "drives, against no sensor on the same drive.\nThe top of each range is US06, which draws "
           "2.7 A per cell on average. This car needs about 1.0 A at 80 km/h.")
     out = []

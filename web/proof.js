@@ -21,11 +21,12 @@ export default function ({ parentElement: root, data }) {
     title("Seen before we chose this method", data.seen) + rows(data.seen) + title("Never seen before: the fair test", data.new) + rows(data.new);
 
   const { seen, new: fresh } = data;
+  const km = ([low, high]) => [...new Set([Math.round(low), Math.round(high)])].join(" to ");
   root.querySelector(".asks").innerHTML =
     `<div><dt>Are all five sensors about the same with it on?</dt>
       <dd>Seen before: yes in <b>${seen.same} of ${seen.tests}</b>.</dd>
       <dd>New battery: yes in <b>${fresh.same} of ${fresh.tests}</b>, but ${fresh.no_long_day} of them had no 19-hour test.</dd></div>
     <div><dt>Does even the worst sensor with it on beat the best one with it off?</dt>
       <dd>Seen before: yes in <b>${seen.beats} of ${seen.tests}</b>.</dd>
-      <dd>New battery: yes in <b>${fresh.beats} of ${fresh.tests}</b>.</dd></div>`;
+      <dd>New battery: yes in <b>${fresh.beats} of ${fresh.tests}</b>. With it on, ${km(fresh.worst_on)} km held back. The best sensor without it: ${km(fresh.best_off)} km.</dd></div>`;
 }

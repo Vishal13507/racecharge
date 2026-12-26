@@ -184,7 +184,7 @@ def reserve_percent(parts, rule="every part"):
 def compare(sensors, car, cell, effect, corrector=True, rule="every part", **options):
     """One row per sensor, with having no sensor first.
 
-    lost_km    km behind the reserve that covers the hardest test drive for each cause
+    lost_km    km behind the reserve, with each cause taken from the test drive where it is worst
     km_gained  km saved compared with no sensor, on the middle test drive (low and high: range)
     corrector  True, False or "best" (whichever keeps the smaller reserve for that sensor)
     """

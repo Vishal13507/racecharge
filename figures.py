@@ -52,7 +52,7 @@ def draw_lost_km():
     ax.barh(0, 0, color=ORANGE, label="With corrector")
     ax.legend(frameon=False, labelcolor=INK, loc="upper right")
     ax.set_xlim(0, 1.12 * max(r["lost_km"] for r in off))
-    ax.set_xlabel(f"km lost to the reserve on the hardest test drive, of one full battery ({pack(args[1], args[2])['km']:.0f} km)", color=GRAY)
+    ax.set_xlabel(f"km lost to the reserve, sized for the worst test drives, of one full battery ({pack(args[1], args[2])['km']:.0f} km)", color=GRAY)
     ax.tick_params(colors=GRAY, length=0)
     ax.grid(axis="x", color="#e6e6e6", linewidth=0.8)
     ax.set_axisbelow(True)

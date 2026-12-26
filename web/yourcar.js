@@ -13,5 +13,5 @@ export default function ({ parentElement: root, data }) {
     (data.best ? `Best sensor to buy: <strong>${data.best}</strong>, the best value in stock that is big enough. `
       : "None of the five sensors is worth buying, in stock and big enough for this car. ") +
     (data.held_on >= data.total_km ? "With errors this big, no distance is safe."
-      : `On the LG battery at 25 °C, the choice ${matters} with the switch on: all five are within ${data.apart_km.toFixed(1)} km.`);
+      : `On the LG battery at 25 °C, the choice ${matters} with the switch on: the best and worst of the five are ${data.apart_km.toFixed(1)} km apart.`);
 }

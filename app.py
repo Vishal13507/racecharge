@@ -23,6 +23,7 @@ STYLE = """<style>
 .lead {font-size: 1.2rem; margin: 0 0 .5rem}
 [data-testid="stExpander"] details {background: #fff; border-radius: 16px; border-color: #E5D9BF}
 [data-testid="stExpander"] summary p {font-size: 1.1rem; font-weight: 700}
+[data-testid="stCheckbox"]:not([data-selected="true"]) label > div:nth-of-type(1) {background: #6E7F82 !important}
 [data-testid="stCaptionContainer"] {opacity: 1; font-size: .95rem}
 [data-testid="stCaptionContainer"] p {font-size: .95rem}
 .stSlider [data-testid="stWidgetLabel"] p {font-size: 1.05rem; font-weight: 700}
@@ -59,6 +60,10 @@ LABELS = {
     "converter_error_mv": "Converter chip is off by",
 }
 
+# What each cause of the reserve is called in the full table.
+CAUSES = {"method": "Own error %", "offset": "Steady error %", "gain": "Scale error %", "noise": "Noise %",
+          "capacity": "Worn battery %", "voltmeter": "Voltage reading %"}
+
 
 @st.cache_data
 def read_drive(name, capacity_ah):
@@ -78,22 +83,22 @@ def number_box(row, value):
     return st.number_input(
         LABELS[name] + ("" if whole else f" ({row['unit']})") + f" · {row['status']}",
         min_value=1 if whole else (0.1 if name == "seconds_per_reading" else 0.0),
-        max_value=1.0 if name == "battery_used_between_resets" else None,
+        max_value=200 if whole else 1.0 if name == "battery_used_between_resets" else None,
         value=int(value) if whole else value, step=1 if whole else None,
         help=f"{row['reason']} {row['source']}")
 
 
 def try_your_car(sensors, saved, cell, effect):
     """Three sliders, the drawing, and everything else under Advanced. Returns what was chosen."""
-    heading("Try your car", "Move a slider and watch both bars.")
+    heading("Try your car", "Move a slider and watch the km change. Each bar is one full battery.")
     about = {row["name"]: row for row in read_rows("car.csv")}
     note = lambda name: f"{about[name]['reason']} {about[name]['source']}"
     car = dict(saved)
     size, energy, hours = st.columns(3, gap="medium")
+    st.caption("Sourced: from a document, linked in the ? next to it. Assumed: our guess.")
     result = st.container()  # drawn above Advanced, but it needs Advanced's numbers first
 
     with st.expander("Advanced"):
-        st.caption("Sourced numbers come from a document, linked in the ? next to them. Assumed ones are our guess.")
         a, b, c = st.columns(3)
         sensor = a.selectbox("Sensor", sensors, format_func=lambda s: s["name"],
                              index=[s["name"] for s in sensors].index(SENSOR))
@@ -120,7 +125,7 @@ def try_your_car(sensors, saved, cell, effect):
     car["wh_per_km"] = energy.slider("Energy used per km (Wh) · sourced", 5.0, 40.0,
                                      saved["wh_per_km"], 0.1, format="%.1f", help=note("wh_per_km"))
     car["hours_between_resets"] = hours.slider(
-        "Hours driven per day (only matters when off) · sourced", 1.0, 12.0, saved["hours_between_resets"], 0.5,
+        "Hours per day (switch off only) · sourced", 1.0, 12.0, saved["hours_between_resets"], 0.5,
         format="%.1f", help=note("hours_between_resets"))
 
     options = dict(rule=rule, zeroed=zeroed, after_overload=spike)
@@ -148,18 +153,21 @@ def full_table(sensors, car, cell, effect, options, changed):
                            "Note": ", ".join(["out of stock"] * (not r["in_stock"])
                                              + ["too small for peak"] * r["too_small"]
                                              + ["negative side only"] * r["low_side_only"]),
-                           **{f"{k.capitalize()} %": v for k, v in r["parts"].items()}}
+                           **{CAUSES[k]: v for k, v in r["parts"].items()}}
                           for r in sorted(rows, key=lambda r: order.index(r["name"]))])
     st.dataframe(table, hide_index=True, width="stretch",
-                 column_config={"Note": st.column_config.TextColumn(width=230),
+                 column_config={"Sensor": st.column_config.TextColumn(pinned=True, width=185),
+                                "Note": st.column_config.TextColumn(width=230),
                                 **{c: st.column_config.NumberColumn(format="%.2f")
                                    for c in table.columns if c not in ("Sensor", "Note")}})
-    st.caption("Swipe or scroll the table sideways for every column. Lost km is the held-back distance, for the hardest "
-               "test drive. Km gained is the middle of the 7 test drives, against no sensor on the same drive, with the "
-               "lowest and highest beside it. The highest is US06, which is harder than this car can drive. The last "
-               "columns split the reserve by cause, in % of a full battery. No current sensor means guessing from "
-               "voltage and temperature, and assuming an average current. That can beat a sensor that only counts, "
-               "because no error adds up.")
+    st.caption("Swipe or scroll the table sideways for every column. **Lost km** is the held-back distance. It takes each "
+               "cause from the test drive where it was worst. **Km gained** compares with no sensor on one drive at a "
+               "time: the middle of the 7 drives, with the lowest and highest beside it. So it isn't one Lost km minus "
+               "another. The highest is US06, which is harder than this car can drive.")
+    st.caption("**Reserve** is in % of a full battery. Its last few % hold less energy, so they are worth fewer km. The "
+               "last columns split it by cause. Own error is the voltage guess with Smart correction on, and the "
+               "morning reset with it off. **No current sensor** means guessing from voltage and temperature, and "
+               "assuming an average current. That can beat a sensor that only counts, because no error adds up.")
 
 
 def real_drive(sensors, car, cell):
@@ -271,8 +279,10 @@ def main():
             table = pd.DataFrame(group["table"])
             st.dataframe(table, hide_index=True, width="stretch",
                          height=35 * (len(table) + 1) + 3,  # every row, no scrolling
-                         column_config={c: st.column_config.NumberColumn(format="%.1f")
-                                        for c in table.columns if "km" in c.lower()})
+                         column_config={"Battery": st.column_config.TextColumn(pinned=True, width=135),
+                                        "°C": st.column_config.NumberColumn(pinned=True, width=45),
+                                        **{c: st.column_config.NumberColumn(format="%.1f")
+                                           for c in table.columns if "km" in c.lower()}})
     with st.expander("Sources"):
         show_sources(sensors)
     with st.expander("Full table"):
