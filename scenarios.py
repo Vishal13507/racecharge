@@ -15,14 +15,17 @@ SCENARIOS = [
 ]
 
 
-def errors_percent(drive, cell, scenario, use_corrector):
-    """Estimated minus true charge at every sample, in % of a full cell. + = reads too high."""
+def errors_percent(drive, cell, scenario, use_corrector, run=run_cycle):
+    """Estimated minus true charge at every sample, in % of a full cell. + = reads too high.
+
+    run is run_cycle from core.py, or the same thing in C when speed matters.
+    """
     times, amps, volts, true = drive
     if scenario["start"] > 0:
         # A full cell can't start "too full", so join this drive when it is truly at 80%.
         k = int(np.argmax(true <= 0.80))
         times, amps, volts, true = times[k:], amps[k:], volts[k:], true[k:]
-    estimate = run_cycle(times.tolist(), (amps + scenario["amps"]).tolist(),
-                         (volts + scenario["volts"]).tolist(),
-                         true[0] + scenario["start"], cell, use_corrector)
+    estimate = run(times.tolist(), (amps + scenario["amps"]).tolist(),
+                   (volts + scenario["volts"]).tolist(),
+                   true[0] + scenario["start"], cell, use_corrector)
     return 100 * (np.array(estimate) - true)
