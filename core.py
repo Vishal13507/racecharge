@@ -3,28 +3,32 @@
 Signs and units, used everywhere:
   current  amps, POSITIVE = charge leaving the cell (discharge), negative = charging
   charge   a fraction of a full cell: 1.0 = full, 0.0 = empty
+  celsius  the temperature of the cell itself, not of the air
 
 Missing readings (nan), same rule in core.c:
-  no amps   keep the last estimate for this step
-  no volts  count the amps, but skip the corrector
+  no amps                   keep the last estimate for this step
+  no volts or temperature   count the amps, but skip the corrector
 """
 from math import isfinite
 
+COLDEST, HOTTEST = -40, 80  # a cell can't be outside this, so the thermometer must be broken
 
-def rest_voltage_to_charge(volts, table):
-    """Look up charge from the voltage of a rested cell (straight lines between points).
 
-    table is a list of (charge, volts) pairs, from empty to full.
+def look_up(reading, table):
+    """Find the answer for a reading in a small table (straight lines between points).
+
+    table is a list of (answer, reading) pairs, lowest reading first.
+    Past either end, use the answer at that end.
     """
-    if volts <= table[0][1]:
+    if reading <= table[0][1]:
         return table[0][0]
-    for (c0, v0), (c1, v1) in zip(table, table[1:]):
-        if volts <= v1:
-            return c0 + (c1 - c0) * (volts - v0) / (v1 - v0)
+    for (a0, r0), (a1, r1) in zip(table, table[1:]):
+        if reading <= r1:
+            return a0 + (a1 - a0) * (reading - r0) / (r1 - r0)
     return table[-1][0]
 
 
-def update_charge(charge, amps, volts, dt, cell, use_corrector=True):
+def update_charge(charge, amps, volts, celsius, dt, cell, use_corrector=True):
     """Move the charge estimate forward by one time step of dt seconds."""
     if not isfinite(amps):
         return charge
@@ -33,13 +37,16 @@ def update_charge(charge, amps, volts, dt, cell, use_corrector=True):
     #    A steady sensor error is added up here on every step, so it keeps growing.
     charge = charge - amps * dt / 3600 / cell["capacity_ah"]
 
-    if use_corrector and isfinite(volts):
-        # 2. Under load the terminals read low by about amps x resistance.
-        #    Add that back to guess the voltage the cell would show at rest.
-        rest_volts = volts + amps * cell["resistance_ohm"]
-        voltage_charge = rest_voltage_to_charge(rest_volts, cell["rest_table"])
+    if use_corrector and isfinite(volts) and COLDEST <= celsius <= HOTTEST:
+        # 2. A cold cell has more resistance, so look it up for the temperature right now.
+        resistance = look_up(celsius, cell["resistance_table"])  # (ohm, celsius) pairs
 
-        # 3. Nudge the counter a tiny bit toward the voltage's answer.
+        # 3. Under load the terminals read low by about amps x resistance.
+        #    Add that back to guess the voltage the cell would show at rest.
+        rest_volts = volts + amps * resistance
+        voltage_charge = look_up(rest_volts, cell["rest_table"])  # (charge, volts) pairs
+
+        # 4. Nudge the counter a tiny bit toward the voltage's answer.
         #    Small steps average out the voltage's jumps, but still stop slow drift.
         #    After a long gap, never move more than all the way there.
         step = min(1.0, dt / cell["corrector_seconds"])
@@ -48,12 +55,12 @@ def update_charge(charge, amps, volts, dt, cell, use_corrector=True):
     return min(1.0, max(0.0, charge))  # a cell can't be under empty or over full
 
 
-def run_cycle(times, amps, volts, start_charge, cell, use_corrector=True):
+def run_cycle(times, amps, volts, celsius, start_charge, cell, use_corrector=True):
     """Estimate charge at every sample of a drive. Returns a list as long as times."""
     charge = start_charge
     history = [charge]
     for k in range(1, len(times)):
         dt = times[k] - times[k - 1]
-        charge = update_charge(charge, amps[k], volts[k], dt, cell, use_corrector)
+        charge = update_charge(charge, amps[k], volts[k], celsius[k], dt, cell, use_corrector)
         history.append(charge)
     return history

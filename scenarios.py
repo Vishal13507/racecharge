@@ -15,9 +15,10 @@ SCENARIOS = [
 ]
 
 
-def run_in_python(times, amps, volts, start_charge, cell, use_corrector=True):
+def run_in_python(times, amps, volts, celsius, start_charge, cell, use_corrector=True):
     """run_cycle from core.py. Plain lists are faster than arrays in a Python loop."""
-    return run_cycle(times.tolist(), amps.tolist(), volts.tolist(), start_charge, cell, use_corrector)
+    return run_cycle(times.tolist(), amps.tolist(), volts.tolist(), celsius.tolist(), start_charge,
+                     cell, use_corrector)
 
 
 def errors_percent(drive, cell, scenario, use_corrector, run=run_in_python):
@@ -25,11 +26,11 @@ def errors_percent(drive, cell, scenario, use_corrector, run=run_in_python):
 
     run is the Python core, or the same thing in C when speed matters.
     """
-    times, amps, volts, true = drive
+    times, amps, volts, celsius, true = drive
     if scenario["start"] > 0:
         # A full cell can't start "too full", so join this drive when it is truly at 80%.
         k = int(np.argmax(true <= 0.80))
-        times, amps, volts, true = times[k:], amps[k:], volts[k:], true[k:]
-    estimate = run(times, amps + scenario["amps"], volts + scenario["volts"],
+        times, amps, volts, celsius, true = (column[k:] for column in drive)
+    estimate = run(times, amps + scenario["amps"], volts + scenario["volts"], celsius,
                    true[0] + scenario["start"], cell, use_corrector)
     return 100 * (np.array(estimate) - true)

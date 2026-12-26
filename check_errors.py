@@ -10,7 +10,7 @@ from multiprocessing import Pool
 import numpy as np
 
 from battery_data import HERE, SETUP, TEST, load_cell, load_cycle
-from core import rest_voltage_to_charge
+from core import look_up
 from scenarios import SCENARIOS, errors_percent
 
 METHODS = ["counter", "voltage", "both"]
@@ -18,10 +18,11 @@ METHODS = ["counter", "voltage", "both"]
 
 def voltage_only_errors(drive, cell, s):
     """The voltage's answer with no counter behind it, one sample at a time."""
-    times, amps, volts, true = drive
+    times, amps, volts, celsius, true = drive
     k = int(np.argmax(true <= 0.80)) if s["start"] > 0 else 0
-    rest = volts[k:] + s["volts"] + (amps[k:] + s["amps"]) * cell["resistance_ohm"]
-    guess = [rest_voltage_to_charge(v, cell["rest_table"]) for v in rest.tolist()]
+    resistance = np.array([look_up(c, cell["resistance_table"]) for c in celsius[k:].tolist()])
+    rest = volts[k:] + s["volts"] + (amps[k:] + s["amps"]) * resistance
+    guess = [look_up(v, cell["rest_table"]) for v in rest.tolist()]
     return 100 * (np.array(guess) - true[k:])
 
 

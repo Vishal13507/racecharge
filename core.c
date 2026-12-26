@@ -2,32 +2,31 @@
  *
  * current  amps, POSITIVE = charge leaving the cell (discharge)
  * charge   a fraction of a full cell: 1.0 = full, 0.0 = empty
+ * celsius  the temperature of the cell itself, not of the air
  *
  * Missing readings (nan), same rule as core.py:
- *   no amps   keep the last estimate for this step
- *   no volts  count the amps, but skip the corrector
+ *   no amps                   keep the last estimate for this step
+ *   no volts or temperature   count the amps, but skip the corrector
  */
 #include <math.h>  /* only for isfinite */
 #include "core.h"
 
-/* Look up charge from the voltage of a rested cell (straight lines between points). */
-double rest_voltage_to_charge(double volts, const Cell *cell)
+/* Find the answer for a reading in a small table (straight lines between points).
+ * The lowest reading comes first. Past either end, use the answer at that end. */
+double look_up(double reading, const double *answers, const double *readings, int size)
 {
-    const double *c = cell->table_charge;
-    const double *v = cell->table_volts;
-    int last = cell->table_size - 1;
-
-    if (volts <= v[0])
-        return c[0];
-    for (int k = 0; k < last; k++) {
-        if (volts <= v[k + 1])
-            return c[k] + (c[k + 1] - c[k]) * (volts - v[k]) / (v[k + 1] - v[k]);
+    if (reading <= readings[0])
+        return answers[0];
+    for (int k = 0; k < size - 1; k++) {
+        if (reading <= readings[k + 1])
+            return answers[k] + (answers[k + 1] - answers[k]) * (reading - readings[k])
+                                / (readings[k + 1] - readings[k]);
     }
-    return c[last];
+    return answers[size - 1];
 }
 
 /* Move the charge estimate forward by one time step of dt seconds. */
-double update_charge(double charge, double amps, double volts, double dt,
+double update_charge(double charge, double amps, double volts, double celsius, double dt,
                      const Cell *cell, int use_corrector)
 {
     if (!isfinite(amps))
@@ -36,12 +35,18 @@ double update_charge(double charge, double amps, double volts, double dt,
     /* 1. Charge counter: amps x hours = the amp-hours that just left the cell. */
     charge = charge - amps * dt / 3600.0 / cell->capacity_ah;
 
-    if (use_corrector && isfinite(volts)) {
-        /* 2. Add back the voltage lost in the cell's resistance. */
-        double rest_volts = volts + amps * cell->resistance_ohm;
-        double voltage_charge = rest_voltage_to_charge(rest_volts, cell);
+    /* A missing temperature (nan) fails both comparisons, so it is skipped too. */
+    if (use_corrector && isfinite(volts) && celsius >= COLDEST && celsius <= HOTTEST) {
+        /* 2. A cold cell has more resistance, so look it up for the temperature right now. */
+        double resistance = look_up(celsius, cell->resistance_ohm, cell->resistance_celsius,
+                                    cell->resistance_size);
 
-        /* 3. Nudge the counter a tiny bit toward the voltage's answer.
+        /* 3. Add back the voltage lost in that resistance, then look up the charge. */
+        double rest_volts = volts + amps * resistance;
+        double voltage_charge = look_up(rest_volts, cell->rest_charge, cell->rest_volts,
+                                        cell->rest_size);
+
+        /* 4. Nudge the counter a tiny bit toward the voltage's answer.
          *    After a long gap, never move more than all the way there. */
         double step = dt / cell->corrector_seconds;
         if (step > 1.0)
@@ -59,7 +64,8 @@ double update_charge(double charge, double amps, double volts, double dt,
 
 /* Estimate charge at every sample of a drive. history must have room for n numbers. */
 void run_cycle(int n, const double *times, const double *amps, const double *volts,
-               double start_charge, const Cell *cell, int use_corrector, double *history)
+               const double *celsius, double start_charge, const Cell *cell, int use_corrector,
+               double *history)
 {
     if (n <= 0)
         return;
@@ -67,7 +73,7 @@ void run_cycle(int n, const double *times, const double *amps, const double *vol
     history[0] = charge;
     for (int k = 1; k < n; k++) {
         double dt = times[k] - times[k - 1];
-        charge = update_charge(charge, amps[k], volts[k], dt, cell, use_corrector);
+        charge = update_charge(charge, amps[k], volts[k], celsius[k], dt, cell, use_corrector);
         history[k] = charge;
     }
 }

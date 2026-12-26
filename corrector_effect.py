@@ -16,8 +16,8 @@ OFFSET, GAIN, NOISE, VOLTS = 0.05, 0.01, 0.01, 0.005  # the size of each added e
 
 
 def error(drive, cell, amps, volts, run):
-    times, _, _, true = drive
-    return 100 * (np.array(run(times, amps, volts, 1.0, cell)) - true)
+    times, _, _, celsius, true = drive
+    return 100 * (np.array(run(times, amps, volts, celsius, 1.0, cell)) - true)
 
 
 def measure(job):
@@ -27,7 +27,7 @@ def measure(job):
 
 def measure_drive(drive, cell, average_amps, run=run_in_python):
     """Largest change, in % of a full cell, on one drive."""
-    _, amps, volts, _ = drive
+    _, amps, volts, _, _ = drive
     base = error(drive, cell, amps, volts, run)
     noise = np.random.default_rng(1).normal(0, NOISE, len(amps))  # fixed seed: repeatable
 
@@ -51,7 +51,7 @@ def measure_drive(drive, cell, average_amps, run=run_in_python):
 def average_amps_of(drives, capacity_ah):
     """Average amps of some drives, without the 10 minute rest that ends every file."""
     return float(np.mean([(1 - true[-1]) * capacity_ah / ((times[-1] - 600) / 3600)
-                          for times, _, _, true in drives]))
+                          for times, _, _, _, true in drives]))
 
 
 def measure_all(names=TEST, cell=None):

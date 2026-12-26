@@ -146,7 +146,7 @@ def real_drive(sensors, car, cell):
                               index=[s["name"] for s in sensors].index(SENSOR))
     start = right.slider("Starting charge guess is off by (%)", -20, 0, 0)
     try:
-        times, amps, volts, true = read_drive(name, cell["capacity_ah"])
+        times, amps, volts, celsius, true = read_drive(name, cell["capacity_ah"])
     except FileNotFoundError:
         st.warning("The battery data isn't here yet. Run `python get_data.py`, then reload.")
         return
@@ -156,7 +156,8 @@ def real_drive(sensors, car, cell):
             + np.random.default_rng(0).normal(0, noise / car["cells_in_parallel"], len(amps)))
     lines = []
     for method, on in zip(METHODS, (False, True)):
-        guess = run_cycle(times.tolist(), seen.tolist(), volts.tolist(), 1 + start / 100, cell, on)
+        guess = run_cycle(times.tolist(), seen.tolist(), volts.tolist(), celsius.tolist(),
+                          1 + start / 100, cell, on)
         error = 100 * (np.array(guess) - true)
         lines.append(pd.DataFrame({"Hours": times[::100] / 3600, "Error": error[::100],
                                    "Method": method}))
