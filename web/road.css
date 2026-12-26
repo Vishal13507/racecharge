@@ -3,7 +3,7 @@ h1 { font-size: 2.9rem; font-weight: 800; letter-spacing: -.02em; line-height: 1
 .intro { font-size: 1.25rem; margin: .5rem 0 1.6rem; }
 
 .panel { display: grid; grid-template-columns: repeat(3, 1fr); align-items: start;
-  grid-template-areas: "switch explain explain" "road road road" "results results gain"; }
+  grid-template-areas: "switch explain explain" "road road road" "proof proof proof" "results results gain"; }
 .road { grid-area: road; } .results { grid-area: results; } .gain { grid-area: gain; }
 
 /* The switch */
@@ -30,6 +30,10 @@ h1 { font-size: 2.9rem; font-weight: 800; letter-spacing: -.02em; line-height: 1
 .road .small, .road .battery { font-size: 14px; font-weight: 400; }
 .road .callout text { fill: #A83A26; }
 .tall { display: none; }
+
+/* What the 12 tests say, always in view next to the claim */
+.proof { grid-area: proof; background: #FFF0C7; padding: .6rem 1.75rem; font-size: 1.05rem; }
+.passed, .proof a { font-weight: 700; } .proof a { color: #0F5F59; text-underline-offset: 3px; }
 
 /* The answers */
 .results { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; padding: 1.25rem 0 1.5rem 1.75rem; }
@@ -59,20 +63,21 @@ h1 { font-size: 2.9rem; font-weight: 800; letter-spacing: -.02em; line-height: 1
 
 /* Narrow screens: one column, with the numbers between the switch and the road. */
 @container (max-width: 950px) {
-  .panel { grid-template-columns: 1fr; grid-template-areas: "switch" "results" "road" "gain" "explain"; }
+  .panel { grid-template-columns: 1fr; grid-template-areas: "switch" "results" "road" "proof" "gain" "explain"; }
   .results { padding: 0 1.75rem 1.1rem; }
   .explain { padding: 1rem 1.75rem 1.1rem; } .gain { padding: 1rem 1.75rem 0; }
   .wide text { font-size: 22px; } .wide .small, .wide .battery { font-size: 20px; }
 }
 @container (max-width: 700px) {
   h1 { font-size: 1.9rem; }
-  .intro { font-size: 1.05rem; margin-bottom: 1.5rem; }
+  .intro { font-size: 1.05rem; line-height: 1.35; margin: .35rem 0 1.5rem; }
   .wide { display: none; } .tall { display: block; }
-  .switch { margin: .9rem 0 .7rem .85rem; } .name { font-size: 1.35rem; }
-  .results { padding: 0 1rem .8rem; gap: .75rem; } .results .hint { display: none; }
+  .switch { margin: .75rem 0 .5rem .85rem; } .name { font-size: 1.35rem; }
+  .results { padding: 0 1rem .55rem; gap: .75rem; }
+  .proof { padding: .4rem 1rem; font-size: .92rem; line-height: 1.3; } .results .hint { display: none; }
   .results dt { font-size: 1rem; gap: .4rem; } .results i { width: 28px; height: 14px; }
   .results b { font-size: 2.7rem; line-height: 1; } .results dd { font-size: 1.2rem; }
-  .explain { font-size: 1rem; padding: .8rem 1rem .9rem; } .gain { padding: .8rem 1rem 0; } .gain button { font-size: 1.05rem; }
+  .explain { font-size: 1rem; line-height: 1.35; padding: .55rem 1rem .9rem; } .gain { padding: .65rem 1rem 0; } .gain button { font-size: 1.05rem; }
   .know { padding: .9rem 1rem 0; font-size: 1rem; }
 }
 @media (prefers-reduced-motion: reduce) { .wrap * { transition: none !important; animation: none !important; } }

@@ -24,7 +24,7 @@ STYLE = """<style>
 [data-testid="stExpander"] details {background: #fff; border-radius: 16px; border-color: #E5D9BF}
 [data-testid="stExpander"] summary p {font-size: 1.1rem; font-weight: 700}
 .stSlider [data-testid="stWidgetLabel"] p {font-size: 1.05rem; font-weight: 700}
-@media (max-width: 700px) {.stMainBlockContainer h2 {font-size: 1.7rem; padding-top: 2.2rem}}
+@media (max-width: 700px) {.stMainBlockContainer {padding-top: 1rem} .stMainBlockContainer h2 {font-size: 1.7rem; padding-top: 2.2rem}}
 </style>"""
 
 
@@ -46,8 +46,8 @@ def read_drive(name, capacity_ah):
     return load_cycle(name, capacity_ah)
 
 
-def heading(title, text):
-    st.header(title, anchor=False)
+def heading(title, text, anchor=False):
+    st.header(title, anchor=anchor)
     st.html(f"<p class='lead'>{text}</p>")
 
 
@@ -201,7 +201,9 @@ def main():
         st.error(f"A file needs fixing. {problem}")
         st.stop()
 
-    draw("road", road_numbers(sensors, saved, cell, effect))
+    proof = proof_numbers()
+    draw("road", {**road_numbers(sensors, saved, cell, effect),
+                  "passed": proof["passed"], "tests": proof["tests"]})
 
     heading("Small errors add up", "The sensor is only a tiny bit wrong. But the gauge adds that error every hour.")
     draw("drift", drift_numbers(sensors, saved, cell, effect))
@@ -216,10 +218,9 @@ def main():
 
     car, options = try_your_car(sensors, saved, cell, effect)
 
-    proof = proof_numbers()
     heading("Can you trust this?",
             f"This result passed {proof['passed']} of {proof['tests']} lab tests. It fails in the cold, and in most "
-            "tests of a second battery.")
+            "tests of a second battery.", anchor="proof")  # the line under the road leads here
     draw("proof", proof)
     with st.expander("Data"):
         real_drive(sensors, car, cell)

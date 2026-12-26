@@ -1,4 +1,5 @@
 """Every drawing must show the model's own numbers."""
+import csv
 import json
 import os
 
@@ -243,6 +244,38 @@ def test_names_the_battery_without_a_tap(browser, address, width):
     assert "On the LG battery at 25 °C, the choice" in best.inner_text()
 
 
+@pytest.mark.parametrize("width", [1400, 390])
+def test_top_of_the_app_says_how_little_was_proven(browser, address, width):
+    """In both switch positions, on the first screen, without a tap."""
+    with open(HERE / "results" / "wider_test.csv", encoding="utf-8") as f:
+        rows = [r for r in csv.DictReader(f) if r["settings"] == "own"]
+    passed = [r for r in rows if r["holds"] == "True"]
+    # The words must stay true to the saved results.
+    assert all(int(r["celsius"]) > 0 for r in passed)
+    second = [r for r in rows if r["battery"] != "LG HG2"]
+    assert sum(r["holds"] == "True" for r in second) < len(second) / 2
+
+    page = open_road(browser, address, width)
+    line = page.locator(".proof")
+    for _ in ("off", "on"):
+        assert line.inner_text() == (f"Passed {len(passed)} of {len(rows)} lab tests. It fails in the cold, "
+                                     "and mostly on a second battery. See proof")
+        box = line.bounding_box()
+        assert box["y"] + box["height"] < 844
+        page.locator(".switch").click()
+        page.wait_for_timeout(2200)
+    page.locator(".switch").click()
+    page.locator(".gain button").wait_for()
+    for part in (".gain button", ".explain"):  # still on the first phone screen
+        words_end = page.locator(part).evaluate("""e => {
+            const words = document.createRange(); words.selectNodeContents(e);
+            return words.getBoundingClientRect().bottom; }""")
+        assert words_end < 844, part
+    page.locator(".proof a").click()
+    page.wait_for_timeout(1200)
+    assert 0 <= page.locator("h2#proof").bounding_box()["y"] < 300
+
+
 def test_play_button_and_cards(browser, address, model):
     page = open_road(browser, address)
     page.locator(".play").click()
@@ -250,6 +283,7 @@ def test_play_button_and_cards(browser, address, model):
     page.get_by_text("Hour 9 of 9").wait_for(timeout=8000)
     assert page.locator(".wrong").inner_text().startswith(f"{model['counted']:.1f}% wrong")
     assert page.locator(".checked").inner_text().startswith(f"{model['checked']:.1f}% wrong")
+    assert page.locator(".axis").inner_text() == "Hours of driving, for the LG battery at 25 °C"
     cards = page.locator("details[name=sensor]")
     assert cards.count() == 5
     for k in range(5):

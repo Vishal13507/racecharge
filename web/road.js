@@ -1,13 +1,13 @@
 // Draws the road and slides it between two results from range_model.py.
 // Nothing is worked out here except: safe distance = total - held back, and rounding.
 const SLIDE_MS = 1600;
-const ROADS = {  // path of the road, its width, and the car's size, in drawing units
-  wide: { path: "M34 246C170 198 300 206 430 242S690 294 820 248 1000 222 1090 240", width: 46, car: 1.15 },
-  tall: { path: "M34 40H290A46 46 0 0 1 290 132H92A66 66 0 0 0 92 264H336", width: 32, car: 0.74 },
+const ROADS = {  // the road's path and width, the car's size, and the height of the "Held back" post
+  wide: { path: "M34 246C170 198 300 206 430 242S690 294 820 248 1000 222 1090 240", width: 46, car: 1.15, post: 80 },
+  tall: { path: "M34 34H290A43 43 0 0 1 290 120H92A59 59 0 0 0 92 238H336", width: 32, car: 0.74, post: 43 },
 };
 const EXPLAIN = {
   false: "The gauge only counts electricity in and out, so small errors add up.",
-  true: "The gauge also checks voltage, the battery's electrical pressure, so errors stay small.",
+  true: "The gauge also checks voltage, the battery's electrical pressure, to pull errors back.",
 };
 
 export default function ({ parentElement: root, data }) {
@@ -17,7 +17,7 @@ export default function ({ parentElement: root, data }) {
   const heldFor = (on) => (on ? data.held_on : data.held_off);
 
   // Build each road once. pathLength makes 1 unit along the road equal 1 km.
-  const roads = Object.entries(ROADS).map(([name, { path, width, car }]) => {
+  const roads = Object.entries(ROADS).map(([name, { path, width, car, post }]) => {
     const svg = $("svg." + name);
     const line = (cls, color, w, extra = "") => `<path class="${cls}" d="${path}" fill="none" ` +
       `pathLength="${total}" stroke="${color}" stroke-width="${w}" ${extra}/>`;
@@ -42,7 +42,7 @@ export default function ({ parentElement: root, data }) {
       return `<text x="${x}" y="${y}" text-anchor="middle">${k}</text>`;
     }).join("") + `<text x="${at(total).x}" y="${at(total).y + width / 2 + 22}" text-anchor="end">` +
       `${Math.round(total)} km<tspan x="${at(total).x}" dy="17" class="small">empty</tspan></text>`;
-    return { svg, at, teal, copy, car, width };
+    return { svg, at, teal, copy, car, width, post };
   });
 
   // speed: 0 when the car stands still, 1 at its fastest.
@@ -69,8 +69,8 @@ export default function ({ parentElement: root, data }) {
         wheel.setAttribute("transform", wheel.getAttribute("transform").replace(/\).*/, `) rotate(${safe * 60})`));
       const mid = r.at(safe + held / 2), top = mid.y - r.width / 2;
       part("callout").innerHTML =
-        `<path d="M${mid.x} ${top - 3}V${top - 70 * r.car}" stroke="#A83A26" stroke-width="2.5"/>` +
-        `<text x="${Math.min(mid.x, r.at(total).x - 24)}" y="${top - 70 * r.car - 7}" text-anchor="middle">Held back</text>`;
+        `<path d="M${mid.x} ${top - 3}V${top - r.post}" stroke="#A83A26" stroke-width="2.5"/>` +
+        `<text x="${Math.min(mid.x, r.at(total).x - 24)}" y="${top - r.post - 7}" text-anchor="middle">Held back</text>`;
     }
     const km = wholeKm(total, held);
     $(".safe-km").textContent = km.safe;
@@ -115,6 +115,7 @@ export default function ({ parentElement: root, data }) {
     more.setAttribute("aria-expanded", !why.hidden);
   };
 
+  $(".passed").textContent = `Passed ${data.passed} of ${data.tests} lab tests.`;
   $(".note-sensor").textContent = `the ${data.sensor}, a $${data.price.toFixed(2)} current sensor. ` +
     "It measures the electricity going in and out of the battery.";
   $(".note-chip").textContent = `some car numbers, and a converter chip that reads ${data.converter_mv} mV wrong. ` +
