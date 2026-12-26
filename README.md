@@ -180,7 +180,7 @@ git clone https://github.com/Vishal13507/racecharge
 cd racecharge
 pip install -r requirements.txt
 python get_data.py          # downloads the battery data (250 MB) and checks every file
-python -m pytest            # all tests, about 4 minutes
+python -m pytest            # all tests, about 5 minutes
 streamlit run app.py        # the app
 ```
 
