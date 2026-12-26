@@ -1,0 +1,157 @@
+ina228,rule,changed,value,points,not_close,smallest_gap_km,largest_gap_km,largest_gap_percent,worst_case,worst_settings
+as listed,every part,reset_error_percent,0,17,0,1.1353,1.4307,0.6339,Samsung 30T -20 C,reset_error_percent=0
+as listed,every part,reset_error_percent,1,17,0,1.145,1.4621,0.6361,Samsung 30T -20 C,reset_error_percent=1
+as listed,every part,reset_error_percent,1.4,17,0,1.1489,1.4756,0.637,Samsung 30T -20 C,reset_error_percent=1.4
+as listed,every part,reset_error_percent,1.9,17,0,1.1538,1.4924,0.6381,Samsung 30T -20 C,reset_error_percent=1.9
+as listed,every part,reset_error_percent,3,17,0,1.1645,1.5294,0.6405,Samsung 30T -20 C,reset_error_percent=3
+as listed,every part,reset_error_percent,5,17,0,1.1839,1.563,0.6494,Samsung 30T 0 C,reset_error_percent=5
+as listed,every part,hours_between_resets,1,17,0,1.4543,1.7907,0.7858,Samsung 30T -20 C,hours_between_resets=1
+as listed,every part,hours_between_resets,3,17,0,1.3791,1.7162,0.7488,Samsung 30T -20 C,hours_between_resets=3
+as listed,every part,hours_between_resets,9,17,0,1.1538,1.4924,0.6381,Samsung 30T -20 C,hours_between_resets=9
+as listed,every part,hours_between_resets,18,17,0,0.8151,1.1549,0.4782,Samsung 30T 0 C,hours_between_resets=18
+as listed,every part,hours_between_resets,36,17,0,0.1347,0.4732,0.1952,Samsung 30T 40 C,hours_between_resets=36
+as listed,every part,hours_between_resets,54,17,0,-0.5498,-0.2179,-0.0899,Samsung 30T 40 C,hours_between_resets=54
+as listed,every part,degrees_above_25c,0,17,0,0.7258,0.9706,0.409,Samsung 30T -20 C,degrees_above_25c=0
+as listed,every part,degrees_above_25c,20,17,0,1.1538,1.4924,0.6381,Samsung 30T -20 C,degrees_above_25c=20
+as listed,every part,degrees_above_25c,40,17,0,1.5827,2.0171,0.8674,Samsung 30T -20 C,degrees_above_25c=40
+as listed,every part,degrees_above_25c,45,17,0,1.6901,2.1488,0.9247,Samsung 30T -20 C,degrees_above_25c=45
+as listed,every part,degrees_above_25c,60,17,17,2.0126,2.5448,1.0969,Samsung 30T -20 C,degrees_above_25c=60
+as listed,every part,battery_used_between_resets,0.5,17,0,0.4031,0.5619,0.2358,Samsung 30T 0 C,battery_used_between_resets=0.5
+as listed,every part,battery_used_between_resets,1,17,0,1.1538,1.4924,0.6381,Samsung 30T -20 C,battery_used_between_resets=1
+as listed,every part,battery_used_between_resets,2,17,17,2.6938,3.4558,1.4525,Samsung 30T -20 C,battery_used_between_resets=2
+as listed,every part,battery_used_between_resets,3,17,17,4.2853,5.4437,2.2739,Samsung 30T -20 C,battery_used_between_resets=3
+as listed,every part,"all together, degrees_above_25c",0,1224,0,-1.6915,1.3577,0.5727,Samsung 30T -20 C,reset_error_percent=5; hours_between_resets=1; degrees_above_25c=0; battery_used_between_resets=1
+as listed,every part,"all together, degrees_above_25c",20,1224,0,-1.3255,1.8793,0.7932,Samsung 30T -20 C,reset_error_percent=5; hours_between_resets=1; degrees_above_25c=20; battery_used_between_resets=1
+as listed,every part,"all together, degrees_above_25c",40,1224,7,-0.9705,2.4018,1.0138,Samsung 30T -20 C,reset_error_percent=5; hours_between_resets=1; degrees_above_25c=40; battery_used_between_resets=1
+as listed,every part,"all together, degrees_above_25c",45,1224,62,-0.8817,2.5325,1.0689,Samsung 30T -20 C,reset_error_percent=5; hours_between_resets=1; degrees_above_25c=45; battery_used_between_resets=1
+as listed,every part,"all together, degrees_above_25c",60,1224,301,-0.6149,2.9251,1.2345,Samsung 30T -20 C,reset_error_percent=5; hours_between_resets=1; degrees_above_25c=60; battery_used_between_resets=1
+as listed,95 in 100,reset_error_percent,0,17,0,0.4957,0.7607,0.3227,Panasonic 18650PF -10 C,reset_error_percent=0
+as listed,95 in 100,reset_error_percent,1,17,0,0.5,0.7671,0.3254,Panasonic 18650PF -10 C,reset_error_percent=1
+as listed,95 in 100,reset_error_percent,1.4,17,0,0.5017,0.7697,0.3265,Panasonic 18650PF -10 C,reset_error_percent=1.4
+as listed,95 in 100,reset_error_percent,1.9,17,0,0.5038,0.7729,0.3278,Panasonic 18650PF -10 C,reset_error_percent=1.9
+as listed,95 in 100,reset_error_percent,3,17,0,0.5085,0.7799,0.3308,Panasonic 18650PF -10 C,reset_error_percent=3
+as listed,95 in 100,reset_error_percent,5,17,0,0.5171,0.7928,0.3363,Panasonic 18650PF -10 C,reset_error_percent=5
+as listed,95 in 100,hours_between_resets,1,17,0,0.5394,0.8208,0.3482,Panasonic 18650PF -10 C,hours_between_resets=1
+as listed,95 in 100,hours_between_resets,3,17,0,0.5358,0.8159,0.3461,Panasonic 18650PF -10 C,hours_between_resets=3
+as listed,95 in 100,hours_between_resets,9,17,0,0.5038,0.7729,0.3278,Panasonic 18650PF -10 C,hours_between_resets=9
+as listed,95 in 100,hours_between_resets,18,17,0,0.4042,0.6462,0.2741,Panasonic 18650PF -10 C,hours_between_resets=18
+as listed,95 in 100,hours_between_resets,36,17,0,0.0847,0.2794,0.1185,Panasonic 18650PF -10 C,hours_between_resets=36
+as listed,95 in 100,hours_between_resets,54,17,0,-0.3089,-0.1125,-0.0464,Samsung 30T 40 C,hours_between_resets=54
+as listed,95 in 100,degrees_above_25c,0,17,0,0.3292,0.5336,0.2263,Panasonic 18650PF -10 C,degrees_above_25c=0
+as listed,95 in 100,degrees_above_25c,20,17,0,0.5038,0.7729,0.3278,Panasonic 18650PF -10 C,degrees_above_25c=20
+as listed,95 in 100,degrees_above_25c,40,17,0,0.6896,1.0168,0.4313,Panasonic 18650PF -10 C,degrees_above_25c=40
+as listed,95 in 100,degrees_above_25c,45,17,0,0.7373,1.0783,0.4574,Panasonic 18650PF -10 C,degrees_above_25c=45
+as listed,95 in 100,degrees_above_25c,60,17,0,0.8831,1.2637,0.536,Panasonic 18650PF -10 C,degrees_above_25c=60
+as listed,95 in 100,battery_used_between_resets,0.5,17,0,0.1323,0.2624,0.1113,Panasonic 18650PF -10 C,battery_used_between_resets=0.5
+as listed,95 in 100,battery_used_between_resets,1,17,0,0.5038,0.7729,0.3278,Panasonic 18650PF -10 C,battery_used_between_resets=1
+as listed,95 in 100,battery_used_between_resets,2,17,0,1.3859,1.8116,0.7685,Panasonic 18650PF 25 C,battery_used_between_resets=2
+as listed,95 in 100,battery_used_between_resets,3,17,17,2.2946,2.9491,1.2293,Panasonic 18650PF 25 C,battery_used_between_resets=3
+as listed,95 in 100,"all together, degrees_above_25c",0,1224,0,-0.8321,0.5969,0.2532,Panasonic 18650PF -10 C,reset_error_percent=5; hours_between_resets=1; degrees_above_25c=0; battery_used_between_resets=1
+as listed,95 in 100,"all together, degrees_above_25c",20,1224,0,-0.7252,0.8419,0.3571,Panasonic 18650PF -10 C,reset_error_percent=5; hours_between_resets=1; degrees_above_25c=20; battery_used_between_resets=1
+as listed,95 in 100,"all together, degrees_above_25c",40,1224,0,-0.6101,1.0918,0.4631,Panasonic 18650PF -10 C,reset_error_percent=5; hours_between_resets=1; degrees_above_25c=40; battery_used_between_resets=1
+as listed,95 in 100,"all together, degrees_above_25c",45,1224,0,-0.5802,1.1548,0.4898,Panasonic 18650PF -10 C,reset_error_percent=5; hours_between_resets=1; degrees_above_25c=45; battery_used_between_resets=1
+as listed,95 in 100,"all together, degrees_above_25c",60,1224,0,-0.4937,1.3447,0.5704,Panasonic 18650PF -10 C,reset_error_percent=5; hours_between_resets=1; degrees_above_25c=60; battery_used_between_resets=1
+soldered and aged,every part,reset_error_percent,0,17,17,3.7712,4.6302,2.059,Samsung 30T -20 C,reset_error_percent=0
+soldered and aged,every part,reset_error_percent,1,17,17,3.8032,4.7373,2.0661,Samsung 30T -20 C,reset_error_percent=1
+soldered and aged,every part,reset_error_percent,1.4,17,17,3.8161,4.7801,2.069,Samsung 30T -20 C,reset_error_percent=1.4
+soldered and aged,every part,reset_error_percent,1.9,17,17,3.8321,4.8318,2.0725,Samsung 30T -20 C,reset_error_percent=1.9
+soldered and aged,every part,reset_error_percent,3,17,17,3.8673,4.919,2.0796,Samsung 30T -20 C,reset_error_percent=3
+soldered and aged,every part,reset_error_percent,5,17,17,3.9315,5.0018,2.0899,Samsung 30T -20 C,reset_error_percent=5
+soldered and aged,every part,hours_between_resets,1,17,17,4.1308,5.126,2.2199,Samsung 30T -20 C,hours_between_resets=1
+soldered and aged,every part,hours_between_resets,3,17,17,4.0561,5.0526,2.183,Samsung 30T -20 C,hours_between_resets=3
+soldered and aged,every part,hours_between_resets,9,17,17,3.8321,4.8318,2.0725,Samsung 30T -20 C,hours_between_resets=9
+soldered and aged,every part,hours_between_resets,18,17,17,3.4953,4.4987,1.9067,Samsung 30T -20 C,hours_between_resets=18
+soldered and aged,every part,hours_between_resets,36,17,17,2.8188,3.8252,1.5815,Samsung 30T 25 C,hours_between_resets=36
+soldered and aged,every part,hours_between_resets,54,17,17,2.1382,3.1418,1.2965,Samsung 30T 25 C,hours_between_resets=54
+soldered and aged,every part,degrees_above_25c,0,17,17,3.3984,4.2932,1.8422,Samsung 30T -20 C,degrees_above_25c=0
+soldered and aged,every part,degrees_above_25c,20,17,17,3.8321,4.8318,2.0725,Samsung 30T -20 C,degrees_above_25c=20
+soldered and aged,every part,degrees_above_25c,40,17,17,4.2667,5.3714,2.303,Samsung 30T -20 C,degrees_above_25c=40
+soldered and aged,every part,degrees_above_25c,45,17,17,4.3755,5.5064,2.3606,Samsung 30T -20 C,degrees_above_25c=45
+soldered and aged,every part,degrees_above_25c,60,17,17,4.7022,5.9119,2.5336,Samsung 30T -20 C,degrees_above_25c=60
+soldered and aged,every part,battery_used_between_resets,0.5,17,0,1.7239,2.1723,0.948,Samsung 30T -20 C,battery_used_between_resets=0.5
+soldered and aged,every part,battery_used_between_resets,1,17,17,3.8321,4.8318,2.0725,Samsung 30T -20 C,battery_used_between_resets=1
+soldered and aged,every part,battery_used_between_resets,2,17,17,8.1969,10.3422,4.3456,Samsung 30T -20 C,battery_used_between_resets=2
+soldered and aged,every part,battery_used_between_resets,3,17,17,12.7598,15.9475,6.648,Samsung 30T -20 C,battery_used_between_resets=3
+soldered and aged,every part,"all together, degrees_above_25c",0,1224,527,-0.322,4.7891,2.0176,Samsung 30T -20 C,reset_error_percent=5; hours_between_resets=1; degrees_above_25c=0; battery_used_between_resets=1
+soldered and aged,every part,"all together, degrees_above_25c",20,1224,722,0.0333,5.3166,2.2389,Samsung 30T -20 C,reset_error_percent=5; hours_between_resets=1; degrees_above_25c=20; battery_used_between_resets=1
+soldered and aged,every part,"all together, degrees_above_25c",40,1224,864,0.376,5.8449,2.4603,Samsung 30T -20 C,reset_error_percent=5; hours_between_resets=1; degrees_above_25c=40; battery_used_between_resets=1
+soldered and aged,every part,"all together, degrees_above_25c",45,1224,907,0.4618,5.9772,2.5157,Samsung 30T -20 C,reset_error_percent=5; hours_between_resets=1; degrees_above_25c=45; battery_used_between_resets=1
+soldered and aged,every part,"all together, degrees_above_25c",60,1224,953,0.7194,6.3742,2.6818,Samsung 30T -20 C,reset_error_percent=5; hours_between_resets=1; degrees_above_25c=60; battery_used_between_resets=1
+soldered and aged,95 in 100,reset_error_percent,0,17,2,1.7903,2.3739,1.007,Panasonic 18650PF -10 C,reset_error_percent=0
+soldered and aged,95 in 100,reset_error_percent,1,17,5,1.8058,2.3938,1.0154,Panasonic 18650PF -10 C,reset_error_percent=1
+soldered and aged,95 in 100,reset_error_percent,1.4,17,5,1.8119,2.4018,1.0188,Panasonic 18650PF -10 C,reset_error_percent=1.4
+soldered and aged,95 in 100,reset_error_percent,1.9,17,5,1.8197,2.4118,1.023,Panasonic 18650PF -10 C,reset_error_percent=1.9
+soldered and aged,95 in 100,reset_error_percent,3,17,5,1.8366,2.4351,1.0329,Panasonic 18650PF 25 C,reset_error_percent=3
+soldered and aged,95 in 100,reset_error_percent,5,17,12,1.8675,2.5087,1.0641,Panasonic 18650PF 25 C,reset_error_percent=5
+soldered and aged,95 in 100,hours_between_resets,1,17,6,1.8562,2.4608,1.0438,Panasonic 18650PF -10 C,hours_between_resets=1
+soldered and aged,95 in 100,hours_between_resets,3,17,6,1.8525,2.4557,1.0417,Panasonic 18650PF -10 C,hours_between_resets=3
+soldered and aged,95 in 100,hours_between_resets,9,17,5,1.8197,2.4118,1.023,Panasonic 18650PF -10 C,hours_between_resets=9
+soldered and aged,95 in 100,hours_between_resets,18,17,0,1.7169,2.2819,0.9679,Panasonic 18650PF -10 C,hours_between_resets=18
+soldered and aged,95 in 100,hours_between_resets,36,17,0,1.3852,1.9099,0.8099,Panasonic 18650PF 25 C,hours_between_resets=36
+soldered and aged,95 in 100,hours_between_resets,54,17,0,0.9723,1.501,0.6262,Panasonic 18650PF 25 C,hours_between_resets=54
+soldered and aged,95 in 100,degrees_above_25c,0,17,0,1.6097,2.1588,0.9157,Panasonic 18650PF -10 C,degrees_above_25c=0
+soldered and aged,95 in 100,degrees_above_25c,20,17,5,1.8197,2.4118,1.023,Panasonic 18650PF -10 C,degrees_above_25c=20
+soldered and aged,95 in 100,degrees_above_25c,40,17,17,2.0314,2.6654,1.1306,Panasonic 18650PF -10 C,degrees_above_25c=40
+soldered and aged,95 in 100,degrees_above_25c,45,17,17,2.0846,2.729,1.1576,Panasonic 18650PF -10 C,degrees_above_25c=45
+soldered and aged,95 in 100,degrees_above_25c,60,17,17,2.2447,2.9198,1.2385,Panasonic 18650PF -10 C,degrees_above_25c=60
+soldered and aged,95 in 100,battery_used_between_resets,0.5,17,0,0.6666,1.0245,0.4346,Panasonic 18650PF -10 C,battery_used_between_resets=0.5
+soldered and aged,95 in 100,battery_used_between_resets,1,17,5,1.8197,2.4118,1.023,Panasonic 18650PF -10 C,battery_used_between_resets=1
+soldered and aged,95 in 100,battery_used_between_resets,2,17,17,4.2595,5.4308,2.2549,Panasonic 18650PF 25 C,battery_used_between_resets=2
+soldered and aged,95 in 100,battery_used_between_resets,3,17,17,6.751,8.5483,3.5491,Samsung 30T 0 C,battery_used_between_resets=3
+soldered and aged,95 in 100,"all together, degrees_above_25c",0,1224,0,-0.292,2.2867,0.97,Panasonic 18650PF 25 C,reset_error_percent=5; hours_between_resets=1; degrees_above_25c=0; battery_used_between_resets=1
+soldered and aged,95 in 100,"all together, degrees_above_25c",20,1224,125,-0.1792,2.5551,1.0838,Panasonic 18650PF 25 C,reset_error_percent=5; hours_between_resets=1; degrees_above_25c=20; battery_used_between_resets=1
+soldered and aged,95 in 100,"all together, degrees_above_25c",40,1224,391,-0.0627,2.8247,1.1982,Panasonic 18650PF 25 C,reset_error_percent=5; hours_between_resets=1; degrees_above_25c=40; battery_used_between_resets=1
+soldered and aged,95 in 100,"all together, degrees_above_25c",45,1224,407,-0.0331,2.8923,1.2269,Panasonic 18650PF 25 C,reset_error_percent=5; hours_between_resets=1; degrees_above_25c=45; battery_used_between_resets=1
+soldered and aged,95 in 100,"all together, degrees_above_25c",60,1224,457,0.0544,3.0954,1.313,Panasonic 18650PF 25 C,reset_error_percent=5; hours_between_resets=1; degrees_above_25c=60; battery_used_between_resets=1
+"aged, chip's own clock",every part,reset_error_percent,0,17,17,5.4577,6.7166,2.965,Samsung 30T -20 C,reset_error_percent=0
+"aged, chip's own clock",every part,reset_error_percent,1,17,17,5.5039,6.867,2.9752,Samsung 30T -20 C,reset_error_percent=1
+"aged, chip's own clock",every part,reset_error_percent,1.4,17,17,5.5223,6.9205,2.9791,Samsung 30T -20 C,reset_error_percent=1.4
+"aged, chip's own clock",every part,reset_error_percent,1.9,17,17,5.5454,6.9803,2.9838,Samsung 30T -20 C,reset_error_percent=1.9
+"aged, chip's own clock",every part,reset_error_percent,3,17,17,5.5963,7.0845,2.9932,Samsung 30T -20 C,reset_error_percent=3
+"aged, chip's own clock",every part,reset_error_percent,5,17,17,5.6887,7.1982,3.0079,Samsung 30T -20 C,reset_error_percent=5
+"aged, chip's own clock",every part,hours_between_resets,1,17,17,5.8431,7.2735,3.131,Samsung 30T -20 C,hours_between_resets=1
+"aged, chip's own clock",every part,hours_between_resets,3,17,17,5.7687,7.2003,3.0941,Samsung 30T -20 C,hours_between_resets=3
+"aged, chip's own clock",every part,hours_between_resets,9,17,17,5.5454,6.9803,2.9838,Samsung 30T -20 C,hours_between_resets=9
+"aged, chip's own clock",every part,hours_between_resets,18,17,17,5.2099,6.6483,2.8181,Samsung 30T -20 C,hours_between_resets=18
+"aged, chip's own clock",every part,hours_between_resets,36,17,17,4.5359,5.977,2.4864,Samsung 30T -20 C,hours_between_resets=36
+"aged, chip's own clock",every part,hours_between_resets,54,17,17,3.8577,5.2958,2.1862,Samsung 30T 25 C,hours_between_resets=54
+"aged, chip's own clock",every part,degrees_above_25c,0,17,17,5.1081,6.4378,2.7529,Samsung 30T -20 C,degrees_above_25c=0
+"aged, chip's own clock",every part,degrees_above_25c,20,17,17,5.5454,6.9803,2.9838,Samsung 30T -20 C,degrees_above_25c=20
+"aged, chip's own clock",every part,degrees_above_25c,40,17,17,5.9837,7.5237,3.2148,Samsung 30T -20 C,degrees_above_25c=40
+"aged, chip's own clock",every part,degrees_above_25c,45,17,17,6.0934,7.6597,3.2725,Samsung 30T -20 C,degrees_above_25c=45
+"aged, chip's own clock",every part,degrees_above_25c,60,17,17,6.4228,8.0681,3.4459,Samsung 30T -20 C,degrees_above_25c=60
+"aged, chip's own clock",every part,battery_used_between_resets,0.5,17,17,2.5644,3.2066,1.4004,Samsung 30T -20 C,battery_used_between_resets=0.5
+"aged, chip's own clock",every part,battery_used_between_resets,1,17,17,5.5454,6.9803,2.9838,Samsung 30T -20 C,battery_used_between_resets=1
+"aged, chip's own clock",every part,battery_used_between_resets,2,17,17,11.7529,14.7689,6.1879,Samsung 30T -20 C,battery_used_between_resets=2
+"aged, chip's own clock",every part,battery_used_between_resets,3,17,17,18.2589,22.6633,9.4439,Samsung 30T -20 C,battery_used_between_resets=3
+"aged, chip's own clock",every part,"all together, degrees_above_25c",0,1224,1016,0.5199,6.9808,2.9349,Samsung 30T -20 C,reset_error_percent=5; hours_between_resets=1; degrees_above_25c=0; battery_used_between_resets=1
+"aged, chip's own clock",every part,"all together, degrees_above_25c",20,1224,1020,0.8635,7.512,3.1567,Samsung 30T -20 C,reset_error_percent=5; hours_between_resets=1; degrees_above_25c=20; battery_used_between_resets=1
+"aged, chip's own clock",every part,"all together, degrees_above_25c",40,1224,1092,1.2077,8.0441,3.3786,Samsung 30T -20 C,reset_error_percent=5; hours_between_resets=1; degrees_above_25c=40; battery_used_between_resets=1
+"aged, chip's own clock",every part,"all together, degrees_above_25c",45,1224,1109,1.2938,8.1773,3.4341,Samsung 30T -20 C,reset_error_percent=5; hours_between_resets=1; degrees_above_25c=45; battery_used_between_resets=1
+"aged, chip's own clock",every part,"all together, degrees_above_25c",60,1224,1124,1.5524,8.5771,3.6006,Samsung 30T -20 C,reset_error_percent=5; hours_between_resets=1; degrees_above_25c=60; battery_used_between_resets=1
+"aged, chip's own clock",95 in 100,reset_error_percent,0,17,17,2.6655,3.4195,1.4505,Panasonic 18650PF -20 C,reset_error_percent=0
+"aged, chip's own clock",95 in 100,reset_error_percent,1,17,17,2.6885,3.4455,1.4615,Panasonic 18650PF -10 C,reset_error_percent=1
+"aged, chip's own clock",95 in 100,reset_error_percent,1.4,17,17,2.6976,3.457,1.4664,Panasonic 18650PF -10 C,reset_error_percent=1.4
+"aged, chip's own clock",95 in 100,reset_error_percent,1.9,17,17,2.7091,3.4736,1.4734,Panasonic 18650PF 25 C,reset_error_percent=1.9
+"aged, chip's own clock",95 in 100,reset_error_percent,3,17,17,2.7343,3.5362,1.4982,Panasonic 18650PF 25 C,reset_error_percent=3
+"aged, chip's own clock",95 in 100,reset_error_percent,5,17,17,2.7801,3.6374,1.5429,Panasonic 18650PF 25 C,reset_error_percent=5
+"aged, chip's own clock",95 in 100,hours_between_resets,1,17,17,2.7459,3.5205,1.4933,Panasonic 18650PF -10 C,hours_between_resets=1
+"aged, chip's own clock",95 in 100,hours_between_resets,3,17,17,2.7422,3.5154,1.4912,Panasonic 18650PF -10 C,hours_between_resets=3
+"aged, chip's own clock",95 in 100,hours_between_resets,9,17,17,2.7091,3.4736,1.4734,Panasonic 18650PF 25 C,hours_between_resets=9
+"aged, chip's own clock",95 in 100,hours_between_resets,18,17,17,2.6055,3.3526,1.4221,Panasonic 18650PF 25 C,hours_between_resets=18
+"aged, chip's own clock",95 in 100,hours_between_resets,36,17,17,2.2706,3.0141,1.2661,Panasonic 18650PF 25 C,hours_between_resets=36
+"aged, chip's own clock",95 in 100,hours_between_resets,54,17,13,1.8522,2.6003,1.0804,Panasonic 18650PF 25 C,hours_between_resets=54
+"aged, chip's own clock",95 in 100,degrees_above_25c,0,17,17,2.4935,3.2159,1.3641,Panasonic 18650PF -10 C,degrees_above_25c=0
+"aged, chip's own clock",95 in 100,degrees_above_25c,20,17,17,2.7091,3.4736,1.4734,Panasonic 18650PF 25 C,degrees_above_25c=20
+"aged, chip's own clock",95 in 100,degrees_above_25c,40,17,17,2.9256,3.735,1.5843,Panasonic 18650PF 25 C,degrees_above_25c=40
+"aged, chip's own clock",95 in 100,degrees_above_25c,45,17,17,2.9799,3.8005,1.6121,Panasonic 18650PF 25 C,degrees_above_25c=45
+"aged, chip's own clock",95 in 100,degrees_above_25c,60,17,17,3.143,3.9972,1.6956,Panasonic 18650PF 25 C,degrees_above_25c=60
+"aged, chip's own clock",95 in 100,battery_used_between_resets,0.5,17,0,1.0677,1.5357,0.6514,Panasonic 18650PF -10 C,battery_used_between_resets=0.5
+"aged, chip's own clock",95 in 100,battery_used_between_resets,1,17,17,2.7091,3.4736,1.4734,Panasonic 18650PF 25 C,battery_used_between_resets=1
+"aged, chip's own clock",95 in 100,battery_used_between_resets,2,17,17,6.1309,7.7769,3.231,Samsung 30T 0 C,battery_used_between_resets=2
+"aged, chip's own clock",95 in 100,battery_used_between_resets,3,17,17,9.6423,12.1666,5.0444,Samsung 30T 0 C,battery_used_between_resets=3
+"aged, chip's own clock",95 in 100,"all together, degrees_above_25c",0,1224,513,0.0973,3.412,1.4473,Panasonic 18650PF 25 C,reset_error_percent=5; hours_between_resets=1; degrees_above_25c=0; battery_used_between_resets=1
+"aged, chip's own clock",95 in 100,"all together, degrees_above_25c",20,1224,590,0.2094,3.6842,1.5628,Panasonic 18650PF 25 C,reset_error_percent=5; hours_between_resets=1; degrees_above_25c=20; battery_used_between_resets=1
+"aged, chip's own clock",95 in 100,"all together, degrees_above_25c",40,1224,612,0.3239,3.9568,1.6784,Panasonic 18650PF 25 C,reset_error_percent=5; hours_between_resets=1; degrees_above_25c=40; battery_used_between_resets=1
+"aged, chip's own clock",95 in 100,"all together, degrees_above_25c",45,1224,612,0.3528,4.025,1.7073,Panasonic 18650PF 25 C,reset_error_percent=5; hours_between_resets=1; degrees_above_25c=45; battery_used_between_resets=1
+"aged, chip's own clock",95 in 100,"all together, degrees_above_25c",60,1224,612,0.4405,4.2299,1.7943,Panasonic 18650PF 25 C,reset_error_percent=5; hours_between_resets=1; degrees_above_25c=60; battery_used_between_resets=1

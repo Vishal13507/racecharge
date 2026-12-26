@@ -79,3 +79,6 @@ The limit, the cases and the ranges don't change after this is saved. A bug is f
 ---
 
 # Notes added after the plan was saved (nothing above was changed)
+
+- **26 Dec 2026, after the results were in.** The plan says that the drives last 0.4 to 9 hours. The longest is 6.2. The "all together" results are now
+  saved separately for each sensor temperature, to show where the misses are. No limit, case or range was changed.
