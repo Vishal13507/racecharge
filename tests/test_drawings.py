@@ -199,7 +199,7 @@ def test_hint_gain_and_details(browser, address, model):
     page.locator(".switch").click()
     assert page.locator(".try").is_hidden()
     page.locator(".gain button").wait_for()
-    assert page.locator(".gain-text").inner_text() == "Up to about 20 km more, from software alone"
+    assert page.locator(".gain-text").inner_text() == "Up to about 20 km more, with the same current sensor"
     assert page.locator("#gain-why").is_hidden()
     page.locator(".gain button").click()
     assert "estimate" in page.locator("#gain-why").inner_text()
@@ -247,19 +247,19 @@ def test_names_the_battery_without_a_tap(browser, address, width):
 @pytest.mark.parametrize("width", [1400, 390])
 def test_top_of_the_app_says_how_little_was_proven(browser, address, width):
     """In both switch positions, on the first screen, without a tap."""
-    with open(HERE / "results" / "wider_test.csv", encoding="utf-8") as f:
-        rows = [r for r in csv.DictReader(f) if r["settings"] == "own"]
-    passed = [r for r in rows if r["holds"] == "True"]
-    # The words must stay true to the saved results.
-    assert all(int(r["celsius"]) > 0 for r in passed)
-    second = [r for r in rows if r["battery"] != "LG HG2"]
-    assert sum(r["holds"] == "True" for r in second) < len(second) / 2
+    with open(HERE / "results" / "temperature_test.csv", encoding="utf-8") as f:
+        rows = [r for r in csv.DictReader(f) if (r["settings"], r["resistance"]) == ("own", "looked up")]
+    new, seen = ([r for r in rows if (r["battery"] == "Panasonic 18650PF") == is_new] for is_new in (True, False))
+    passed = [sum(r["result"] == "passed" for r in group) for group in (seen, new)]
+    # "How we know" names the temperatures at which this battery passed.
+    assert sorted(int(r["celsius"]) for r in seen if (r["battery"], r["result"]) == ("LG HG2", "passed")) == [0, 10, 25, 40]
+    assert passed[1] == 0  # "A new battery passed no test"
 
     page = open_road(browser, address, width)
     line = page.locator(".proof")
     for _ in ("off", "on"):
-        assert line.inner_text() == (f"Passed {len(passed)} of {len(rows)} lab tests. It fails in the cold, "
-                                     "and mostly on a second battery. See proof")
+        assert line.inner_text().replace("\u00a0", " ") == (
+            f"Passed {passed[0]} of 12 lab tests on two batteries, and {passed[1]} of 5 on a new one. See proof")
         box = line.bounding_box()
         assert box["y"] + box["height"] < 844
         page.locator(".switch").click()
@@ -293,4 +293,7 @@ def test_play_button_and_cards(browser, address, model):
         assert f"{round(model['all_on'][name]['lost_km'])} km" in text
     cards.nth(1).locator("summary").click()
     assert cards.nth(1).get_by_text("it stops at 50 A").is_visible()
+    squares = page.locator(".grid .cell")
+    assert [squares.filter(has_text=mark).count() for mark in ("✓", "✕", "?", "no test")] == [7, 9, 1, 1]
+    assert page.locator(".asks").inner_text().count("New battery") == 2  # both questions, answered apart
     assert not page.problems

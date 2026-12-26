@@ -31,9 +31,10 @@ STYLE = """<style>
 LIMITS = """
 - **The road, cards and sliders** all use the LG battery at 25 °C.
 - **New battery:** the Panasonic is the fair test, and it passed none of 5. A steady highway drive fooled the
-  correction four times. A solar car also drives steadily, and the other two batteries had no such drive.
+  correction at four of the five temperatures. A solar car also drives steadily, and the other two
+  batteries had no such drive.
 - **Cold:** at −10 and −20 °C no battery passed. The passes at 0 °C are close calls: a battery thermometer
-  that is 2 °C off undoes them.
+  that is 2 °C off could undo them.
 - **The first 12 tests aren't a fair test any more.** We had seen their results before we picked this fix.
 - **The car needs a thermometer on the battery.** Without a reading, the gauge only counts.
 - **The lab's own meter** isn't perfect. If it were off by its full limit, some passes and fails could flip.
@@ -236,14 +237,14 @@ def main():
         show_assumptions()
     with st.expander("Limits"):
         st.markdown(LIMITS)
-        for title, group in (("Two batteries we had seen before", seen), ("The new battery", new)):
+        for title, group in (("Two batteries we had seen before", seen), ("The new battery, tested after the plan was saved", new)):
             st.markdown(f"**{title}:** passed {group['passed']} of {group['tests']}")
             table = pd.DataFrame(group["table"])
             st.dataframe(table, hide_index=True, width="stretch",
                          height=35 * (len(table) + 1) + 3,  # every row, no scrolling
                          column_config={c: st.column_config.NumberColumn(format="%.1f")
                                         for c in table.columns if "km" in c.lower()})
-        st.caption("Km apart: best against worst of the five sensors, with Smart correction on. Question 2 puts "
+        st.caption("Before: with one fixed resistance, not the temperature lookup. Km apart: best against worst of the five sensors, with Smart correction on. Question 2 puts "
                    "the worst sensor with it on against the best one with it off. Failed (1), (2), (3): sensors "
                    "too different, too different after a 19-hour day, or some sensor does better without it.")
     with st.expander("Sources"):

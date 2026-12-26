@@ -104,4 +104,6 @@ below, with its reason and what it changed.
 
 # Notes added after the plan was saved (nothing above was changed)
 
-None yet.
+- **26 Dec 2026, after the results were in.** No best resistance landed on an end of the list, and no method, drive,
+  setting or rule was changed. One extra check was added to explain the failures: rule 3 without the highway drive. It
+  isn't scored. The saved file now also spells out each verdict in words. Every number stayed the same.

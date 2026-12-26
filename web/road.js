@@ -7,7 +7,7 @@ const ROADS = {  // the road's path and width, the car's size, and the height of
 };
 const EXPLAIN = {
   false: "The gauge only counts electricity in and out, so small errors add up.",
-  true: "The gauge also checks the battery's voltage (its electrical pressure) and temperature, to pull errors back.",
+  true: "The gauge also checks battery temperature and voltage, its electrical pressure.",
 };
 
 export default function ({ parentElement: root, data }) {
@@ -116,7 +116,7 @@ export default function ({ parentElement: root, data }) {
   };
 
   $(".passed").textContent = `Passed ${data.seen.passed} of ${data.seen.tests} lab tests on two batteries, ` +
-    `and ${data.new.passed} of ${data.new.tests} on a new one.`;
+    `and ${data.new.passed}\u00a0of\u00a0${data.new.tests} on a new one.`;
   $(".note-sensor").textContent = `the ${data.sensor}, a $${data.price.toFixed(2)} current sensor. ` +
     "It measures the electricity going in and out of the battery.";
   $(".note-chip").textContent = `some car numbers, and a converter chip that reads ${data.converter_mv} mV wrong. ` +

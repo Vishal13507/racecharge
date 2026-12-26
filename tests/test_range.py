@@ -113,7 +113,7 @@ def simulate(job):
     """Worst error with all of a sensor's limits pushed the same bad way on a real test drive."""
     name, sensor, sign, corrector = job
     offset, gain, noise = sensor_limits(sensor, CAR)
-    times, amps, volts, true = load_cycle(name, CELL["capacity_ah"])
+    times, amps, volts, celsius, true = load_cycle(name, CELL["capacity_ah"])
     n = CAR["cells_in_parallel"]
     # What the pack sensor reads, shared back down to one cell.
     pack_amps = amps * n * (1 + sign * gain / 100) + sign * offset
@@ -121,7 +121,7 @@ def simulate(job):
     volts = volts - sign * CAR["voltmeter_error_mv"] / 1000 * corrector
     cell = {**CELL, "capacity_ah": CELL["capacity_ah"] / (1 + sign * CAR["capacity_error_percent"] / 100)}
     e = 100 * (np.array(run_cycle(times.tolist(), (pack_amps / n).tolist(), volts.tolist(),
-                                  1.0, cell, corrector)) - true)
+                                  celsius.tolist(), 1.0, cell, corrector)) - true)
     if corrector:
         return float(np.abs(e).max())
     end = np.flatnonzero(np.abs(amps) > 0.01)[-1]

@@ -107,28 +107,49 @@ def test_a_broken_file_shows_a_message_and_not_a_crash(monkeypatch):
 
 # ---------- The redesign ----------
 
-def test_the_old_apps_figures_have_not_changed(app):
-    """old_app_figures.json was saved from the old app before the redesign began."""
+def test_the_lookup_barely_moved_the_apps_figures(app):
+    """old_app_figures.json was saved from the first app, before the redesign and the temperature lookup.
+
+    The lookup changes only the corrector, so the counter alone must not move at all.
+    """
     old = json.loads((HERE / "tests" / "old_app_figures.json").read_text())
     for method, on in (("counter alone", False), ("with corrector", True)):
         labelled(app.toggle, "Smart correction").set_value(on).run()
         now = table(app).to_dict(orient="index")
         assert set(now) == set(old[method])
         for sensor, figures in old[method].items():
+            uses_corrector = on or sensor == "No current sensor"
             for name, value in figures.items():
                 shown = now[sensor][name]
-                assert (shown is None or shown != shown) if value is None else \
-                    shown == pytest.approx(value, abs=1e-6), (method, sensor, name)
+                if value is None:
+                    assert shown is None or shown != shown
+                    continue
+                if name == "Highest":            # km gained on US06, the hardest drive
+                    limit = 0.5
+                elif name in ("Km gained", "Lowest") or sensor == "No current sensor":
+                    limit = 0.2                  # both compare with having no sensor, which uses the corrector
+                else:
+                    limit = 0.02 if uses_corrector else 1e-6
+                assert shown == pytest.approx(value, abs=limit), (method, sensor, name)
 
 
 def test_says_where_the_result_fails(app):
-    with open(HERE / "results" / "wider_test.csv", encoding="utf-8") as f:
-        saved = [r for r in csv.DictReader(f) if r["settings"] == "own"]
+    with open(HERE / "results" / "temperature_test.csv", encoding="utf-8") as f:
+        saved = [r for r in csv.DictReader(f) if (r["settings"], r["resistance"]) == ("own", "looked up")]
     shown = part(app, "proof")
-    assert (shown["passed"], shown["tests"]) == (sum(r["holds"] == "True" for r in saved), len(saved))
-    for battery in shown["batteries"]:
-        for celsius, holds in zip(shown["celsius"], battery["holds"]):
-            row = next(r for r in saved if r["battery"] == battery["name"] and int(r["celsius"]) == celsius)
-            assert holds == (row["holds"] == "True")
-    assert any(f"passed {shown['passed']} of {shown['tests']} lab tests" in str(e.proto.body) for e in app.main
-               if e.type == "html")
+    for key, is_new in (("seen", False), ("new", True)):  # never added together
+        rows = [r for r in saved if (r["battery"] == "Panasonic 18650PF") == is_new]
+        group = shown[key]
+        assert (group["passed"], group["tests"]) == (sum(r["result"] == "passed" for r in rows), len(rows))
+        assert group["same"] == sum(r["rule_1_same"] == "True" and r["rule_2_long_day"] != "False" for r in rows)
+        assert group["no_long_day"] == sum(r["rule_2_long_day"] == "" for r in rows)
+        assert group["beats"] == sum(float(r["lost_high"]) < float(r["lost_alone_low"]) for r in rows)
+        for battery in group["batteries"]:
+            for celsius, result in zip(shown["celsius"], battery["results"]):
+                found = [r["result"] for r in rows if r["battery"] == battery["name"] and int(r["celsius"]) == celsius]
+                assert [result] == (found or ["no test"])
+        table = next(d.value for d in app.dataframe if "Before" in d.value and len(d.value) == len(rows))
+        assert list(table["Result"]) == [r["result"] for r in rows]
+    words = " ".join(str(e.proto.body) for e in app.main if e.type == "html")
+    assert (f"passed {shown['seen']['passed']} of 12 lab tests on two batteries we had seen before. "
+            f"On a new battery it passed {shown['new']['passed']} of 5.") in words

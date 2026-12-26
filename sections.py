@@ -136,12 +136,11 @@ def proof_numbers():
             beats=sum(r["beats_best_sensor_alone"] == "yes" for r in mine),
             batteries=[dict(name=b, note=note, results=[result.get((b, c), "no test") for c in celsius])
                        for b, note in NOTES.items() if (b == NEW_BATTERY) == is_new],
-            table=[{"Battery": r["battery"], "°C": int(r["celsius"]), "Km apart": float(r["spread_km"]),
+            table=[{"Battery": r["battery"], "°C": int(r["celsius"]), "Result": r["result"],
+                    "Before": before[r["battery"], r["celsius"]], "Km apart": float(r["spread_km"]),
                     "1. Sensors about the same?": r["sensors_about_the_same"],
                     "Most km held back, on": float(r["lost_high"]),
                     "Fewest km held back, off": float(r["lost_alone_low"]),
-                    "2. Beats the best sensor?": r["beats_best_sensor_alone"],
-                    "Before the lookup": before[r["battery"], r["celsius"]],
-                    "Result": r["result"]} for r in mine])
+                    "2. Beats the best sensor?": r["beats_best_sensor_alone"]} for r in mine])
 
     return dict(celsius=celsius, seen=group(False), new=group(True))

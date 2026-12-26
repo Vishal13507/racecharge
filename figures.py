@@ -57,7 +57,7 @@ def draw_lost_km():
     ax.grid(axis="x", color="#e6e6e6", linewidth=0.8)
     ax.set_axisbelow(True)
     ax.spines[:].set_visible(False)
-    ax.set_title("With the corrector on, the sensor barely matters", color=INK, loc="left")
+    ax.set_title("With the corrector on, the sensor barely matters (LG HG2 at 25 C)", color=INK, loc="left")
     fig.savefig(HERE / "results" / "step4_lost_km.png", dpi=130)
 
 
