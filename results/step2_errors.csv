@@ -1,148 +1,148 @@
 drive,scenario,method,rms,worst,end
 US06,nothing added,counter,0.03,0.047,-0.045
-US06,nothing added,voltage,10.007,42.878,-0.376
-US06,nothing added,both,0.601,1.375,-0.149
+US06,nothing added,voltage,9.775,41.633,-0.376
+US06,nothing added,both,0.566,1.539,-0.267
 US06,current reads 50 mA low,counter,1.129,1.963,1.963
-US06,current reads 50 mA low,voltage,10.004,42.668,-0.455
-US06,current reads 50 mA low,both,0.627,1.396,0.03
+US06,current reads 50 mA low,voltage,9.776,41.426,-0.455
+US06,current reads 50 mA low,both,0.575,1.482,-0.086
 US06,current reads 50 mA high,counter,1.189,2.052,-2.052
-US06,current reads 50 mA high,voltage,10.014,43.088,-0.298
-US06,current reads 50 mA high,both,0.584,1.428,-0.327
+US06,current reads 50 mA high,voltage,9.778,41.839,-0.298
+US06,current reads 50 mA high,both,0.568,1.594,-0.448
 US06,starts 10% too low,counter,9.583,10.047,-6.769
-US06,starts 10% too low,voltage,10.007,42.878,-0.376
-US06,starts 10% too low,both,2.795,10.0,-0.161
+US06,starts 10% too low,voltage,9.775,41.633,-0.376
+US06,starts 10% too low,both,2.807,10.0,-0.279
 US06,starts 10% too high,counter,9.979,10.001,9.966
-US06,starts 10% too high,voltage,10.193,42.878,-0.376
-US06,starts 10% too high,both,3.267,10.005,-0.103
+US06,starts 10% too high,voltage,9.925,41.633,-0.376
+US06,starts 10% too high,both,3.211,10.004,-0.221
 US06,voltmeter reads 5 mV low,counter,0.03,0.047,-0.045
-US06,voltmeter reads 5 mV low,voltage,10.006,42.411,-0.551
-US06,voltmeter reads 5 mV low,both,0.625,1.913,-0.417
+US06,voltmeter reads 5 mV low,voltage,9.783,41.166,-0.551
+US06,voltmeter reads 5 mV low,both,0.696,2.077,-0.535
 US06,voltmeter reads 5 mV high,counter,0.03,0.047,-0.045
-US06,voltmeter reads 5 mV high,voltage,10.03,43.345,-0.202
-US06,voltmeter reads 5 mV high,both,0.845,1.764,0.121
+US06,voltmeter reads 5 mV high,voltage,9.789,42.1,-0.202
+US06,voltmeter reads 5 mV high,both,0.734,1.693,0.002
 Mixed3,nothing added,counter,0.111,0.186,-0.18
-Mixed3,nothing added,voltage,6.123,37.05,-1.568
-Mixed3,nothing added,both,0.724,1.529,-1.529
+Mixed3,nothing added,voltage,6.059,35.783,-1.568
+Mixed3,nothing added,both,0.727,1.542,-1.542
 Mixed3,current reads 50 mA low,counter,2.007,3.495,3.495
-Mixed3,current reads 50 mA low,voltage,6.137,36.839,-1.646
-Mixed3,current reads 50 mA low,both,0.672,1.352,-1.328
+Mixed3,current reads 50 mA low,voltage,6.073,35.577,-1.647
+Mixed3,current reads 50 mA low,both,0.673,1.34,-1.34
 Mixed3,current reads 50 mA high,counter,2.235,3.863,-3.863
-Mixed3,current reads 50 mA high,voltage,6.118,37.26,-1.489
-Mixed3,current reads 50 mA high,both,0.781,1.731,-1.731
+Mixed3,current reads 50 mA high,voltage,6.052,35.989,-1.488
+Mixed3,current reads 50 mA high,both,0.787,1.743,-1.743
 Mixed3,starts 10% too low,counter,9.871,10.175,-7.92
-Mixed3,starts 10% too low,voltage,6.123,37.05,-1.568
-Mixed3,starts 10% too low,both,2.121,10.0,-1.529
+Mixed3,starts 10% too low,voltage,6.059,35.783,-1.568
+Mixed3,starts 10% too low,both,2.124,10.0,-1.542
 Mixed3,starts 10% too high,counter,9.936,10.018,9.864
-Mixed3,starts 10% too high,voltage,5.969,37.05,-1.568
-Mixed3,starts 10% too high,both,2.054,10.0,-1.529
+Mixed3,starts 10% too high,voltage,5.902,35.783,-1.568
+Mixed3,starts 10% too high,both,2.048,10.0,-1.542
 Mixed3,voltmeter reads 5 mV low,counter,0.111,0.186,-0.18
-Mixed3,voltmeter reads 5 mV low,voltage,6.164,36.583,-1.743
-Mixed3,voltmeter reads 5 mV low,both,1.048,1.911,-1.748
+Mixed3,voltmeter reads 5 mV low,voltage,6.102,35.316,-1.743
+Mixed3,voltmeter reads 5 mV low,both,1.063,1.908,-1.76
 Mixed3,voltmeter reads 5 mV high,counter,0.111,0.186,-0.18
-Mixed3,voltmeter reads 5 mV high,voltage,6.123,37.517,-1.393
-Mixed3,voltmeter reads 5 mV high,both,0.622,1.76,-1.31
+Mixed3,voltmeter reads 5 mV high,voltage,6.055,36.25,-1.393
+Mixed3,voltmeter reads 5 mV high,both,0.605,1.702,-1.322
 Mixed4,nothing added,counter,0.015,0.026,-0.025
-Mixed4,nothing added,voltage,6.114,38.55,-1.405
-Mixed4,nothing added,both,0.896,1.922,-1.301
+Mixed4,nothing added,voltage,6.09,38.206,-1.405
+Mixed4,nothing added,both,0.884,1.89,-1.316
 Mixed4,current reads 50 mA low,counter,2.318,4.016,4.016
-Mixed4,current reads 50 mA low,voltage,6.143,38.296,-1.484
-Mixed4,current reads 50 mA low,both,0.87,1.92,-1.105
+Mixed4,current reads 50 mA low,voltage,6.119,37.954,-1.484
+Mixed4,current reads 50 mA low,both,0.857,1.889,-1.119
 Mixed4,current reads 50 mA high,counter,2.349,4.067,-4.067
-Mixed4,current reads 50 mA high,voltage,6.096,38.803,-1.327
-Mixed4,current reads 50 mA high,both,0.926,1.924,-1.496
+Mixed4,current reads 50 mA high,voltage,6.071,38.458,-1.326
+Mixed4,current reads 50 mA high,both,0.915,1.889,-1.511
 Mixed4,starts 10% too low,counter,9.838,10.025,-7.916
-Mixed4,starts 10% too low,voltage,6.114,38.55,-1.405
-Mixed4,starts 10% too low,both,2.24,10.0,-1.301
+Mixed4,starts 10% too low,voltage,6.09,38.206,-1.405
+Mixed4,starts 10% too low,both,2.232,10.0,-1.316
 Mixed4,starts 10% too high,counter,9.989,10.001,9.98
-Mixed4,starts 10% too high,voltage,6.296,38.55,-1.405
-Mixed4,starts 10% too high,both,2.255,10.108,-1.301
+Mixed4,starts 10% too high,voltage,6.257,38.206,-1.405
+Mixed4,starts 10% too high,both,2.241,10.105,-1.316
 Mixed4,voltmeter reads 5 mV low,counter,0.015,0.026,-0.025
-Mixed4,voltmeter reads 5 mV low,voltage,6.19,37.986,-1.58
-Mixed4,voltmeter reads 5 mV low,both,1.293,2.582,-1.531
+Mixed4,voltmeter reads 5 mV low,voltage,6.166,37.643,-1.58
+Mixed4,voltmeter reads 5 mV low,both,1.286,2.549,-1.546
 Mixed4,voltmeter reads 5 mV high,counter,0.015,0.026,-0.025
-Mixed4,voltmeter reads 5 mV high,voltage,6.088,39.113,-1.23
-Mixed4,voltmeter reads 5 mV high,both,0.728,2.194,-1.067
+Mixed4,voltmeter reads 5 mV high,voltage,6.063,38.769,-1.23
+Mixed4,voltmeter reads 5 mV high,both,0.71,2.153,-1.082
 Mixed5,nothing added,counter,0.007,0.02,0.013
-Mixed5,nothing added,voltage,6.148,41.354,-1.487
-Mixed5,nothing added,both,0.775,1.808,-1.383
+Mixed5,nothing added,voltage,6.115,40.652,-1.487
+Mixed5,nothing added,both,0.776,1.768,-1.423
 Mixed5,current reads 50 mA low,counter,2.089,3.621,3.621
-Mixed5,current reads 50 mA low,voltage,6.171,41.144,-1.566
-Mixed5,current reads 50 mA low,both,0.734,1.788,-1.19
+Mixed5,current reads 50 mA low,voltage,6.139,40.444,-1.567
+Mixed5,current reads 50 mA low,both,0.733,1.75,-1.23
 Mixed5,current reads 50 mA high,counter,2.078,3.596,-3.596
-Mixed5,current reads 50 mA high,voltage,6.134,41.565,-1.408
-Mixed5,current reads 50 mA high,both,0.821,1.826,-1.575
+Mixed5,current reads 50 mA high,voltage,6.1,40.86,-1.408
+Mixed5,current reads 50 mA high,both,0.824,1.785,-1.615
 Mixed5,starts 10% too low,counter,9.803,10.011,-7.916
-Mixed5,starts 10% too low,voltage,6.148,41.354,-1.487
-Mixed5,starts 10% too low,both,2.321,10.0,-1.383
+Mixed5,starts 10% too low,voltage,6.115,40.652,-1.487
+Mixed5,starts 10% too low,both,2.322,10.0,-1.423
 Mixed5,starts 10% too high,counter,10.005,10.019,10.012
-Mixed5,starts 10% too high,voltage,6.433,41.354,-1.487
-Mixed5,starts 10% too high,both,2.459,10.0,-1.382
+Mixed5,starts 10% too high,voltage,6.389,40.652,-1.487
+Mixed5,starts 10% too high,both,2.449,10.0,-1.422
 Mixed5,voltmeter reads 5 mV low,counter,0.007,0.02,0.013
-Mixed5,voltmeter reads 5 mV low,voltage,6.211,40.887,-1.662
-Mixed5,voltmeter reads 5 mV low,both,1.113,2.429,-1.621
+Mixed5,voltmeter reads 5 mV low,voltage,6.18,40.185,-1.662
+Mixed5,voltmeter reads 5 mV low,both,1.117,2.389,-1.661
 Mixed5,voltmeter reads 5 mV high,counter,0.007,0.02,0.013
-Mixed5,voltmeter reads 5 mV high,voltage,6.129,41.822,-1.312
-Mixed5,voltmeter reads 5 mV high,both,0.696,1.793,-1.143
+Mixed5,voltmeter reads 5 mV high,voltage,6.094,41.119,-1.312
+Mixed5,voltmeter reads 5 mV high,both,0.69,1.757,-1.183
 Mixed6,nothing added,counter,0.014,0.023,-0.021
-Mixed6,nothing added,voltage,5.91,35.815,-1.527
-Mixed6,nothing added,both,0.693,1.538,-1.538
+Mixed6,nothing added,voltage,5.868,35.08,-1.527
+Mixed6,nothing added,both,0.708,1.548,-1.547
 Mixed6,current reads 50 mA low,counter,2.24,3.884,3.884
-Mixed6,current reads 50 mA low,voltage,5.938,35.487,-1.606
-Mixed6,current reads 50 mA low,both,0.63,1.352,-1.349
+Mixed6,current reads 50 mA low,voltage,5.897,34.755,-1.606
+Mixed6,current reads 50 mA low,both,0.644,1.362,-1.359
 Mixed6,current reads 50 mA high,counter,2.268,3.926,-3.926
-Mixed6,current reads 50 mA high,voltage,5.89,36.142,-1.448
-Mixed6,current reads 50 mA high,both,0.758,1.727,-1.727
+Mixed6,current reads 50 mA high,voltage,5.847,35.405,-1.448
+Mixed6,current reads 50 mA high,both,0.774,1.736,-1.736
 Mixed6,starts 10% too low,counter,9.854,10.023,-7.92
-Mixed6,starts 10% too low,voltage,5.91,35.815,-1.527
-Mixed6,starts 10% too low,both,2.203,10.0,-1.538
+Mixed6,starts 10% too low,voltage,5.868,35.08,-1.527
+Mixed6,starts 10% too low,both,2.211,10.0,-1.548
 Mixed6,starts 10% too high,counter,9.992,10.001,9.985
-Mixed6,starts 10% too high,voltage,5.6,35.815,-1.527
-Mixed6,starts 10% too high,both,2.083,10.0,-1.538
+Mixed6,starts 10% too high,voltage,5.56,35.08,-1.527
+Mixed6,starts 10% too high,both,2.09,10.0,-1.547
 Mixed6,voltmeter reads 5 mV low,counter,0.014,0.023,-0.021
-Mixed6,voltmeter reads 5 mV low,voltage,5.985,35.087,-1.702
-Mixed6,voltmeter reads 5 mV low,both,1.103,1.794,-1.785
+Mixed6,voltmeter reads 5 mV low,voltage,5.944,34.353,-1.702
+Mixed6,voltmeter reads 5 mV low,both,1.121,1.805,-1.794
 Mixed6,voltmeter reads 5 mV high,counter,0.014,0.023,-0.021
-Mixed6,voltmeter reads 5 mV high,voltage,5.878,36.543,-1.352
-Mixed6,voltmeter reads 5 mV high,both,0.468,1.29,-1.29
+Mixed6,voltmeter reads 5 mV high,voltage,5.834,35.808,-1.352
+Mixed6,voltmeter reads 5 mV high,both,0.471,1.3,-1.3
 Mixed7,nothing added,counter,0.02,0.031,-0.029
-Mixed7,nothing added,voltage,6.279,37.755,-1.578
-Mixed7,nothing added,both,0.713,1.556,-1.556
+Mixed7,nothing added,voltage,6.234,37.334,-1.578
+Mixed7,nothing added,both,0.73,1.569,-1.569
 Mixed7,current reads 50 mA low,counter,2.094,3.632,3.632
-Mixed7,current reads 50 mA low,voltage,6.291,37.428,-1.657
-Mixed7,current reads 50 mA low,both,0.663,1.51,-1.367
+Mixed7,current reads 50 mA low,voltage,6.246,37.008,-1.657
+Mixed7,current reads 50 mA low,both,0.679,1.502,-1.38
 Mixed7,current reads 50 mA high,counter,2.134,3.69,-3.69
-Mixed7,current reads 50 mA high,voltage,6.277,38.083,-1.499
-Mixed7,current reads 50 mA high,both,0.766,1.744,-1.744
+Mixed7,current reads 50 mA high,voltage,6.23,37.66,-1.499
+Mixed7,current reads 50 mA high,both,0.785,1.758,-1.758
 Mixed7,starts 10% too low,counter,9.847,10.031,-7.918
-Mixed7,starts 10% too low,voltage,6.279,37.755,-1.578
-Mixed7,starts 10% too low,both,2.107,10.0,-1.556
+Mixed7,starts 10% too low,voltage,6.234,37.334,-1.578
+Mixed7,starts 10% too low,both,2.116,10.0,-1.569
 Mixed7,starts 10% too high,counter,9.989,10.001,9.98
-Mixed7,starts 10% too high,voltage,5.991,37.755,-1.578
-Mixed7,starts 10% too high,both,2.195,10.061,-1.555
+Mixed7,starts 10% too high,voltage,5.942,37.334,-1.578
+Mixed7,starts 10% too high,both,2.2,10.061,-1.569
 Mixed7,voltmeter reads 5 mV low,counter,0.02,0.031,-0.029
-Mixed7,voltmeter reads 5 mV low,voltage,6.315,37.027,-1.753
-Mixed7,voltmeter reads 5 mV low,both,1.023,1.934,-1.802
+Mixed7,voltmeter reads 5 mV low,voltage,6.272,36.606,-1.753
+Mixed7,voltmeter reads 5 mV low,both,1.046,2.0,-1.816
 Mixed7,voltmeter reads 5 mV high,counter,0.02,0.031,-0.029
-Mixed7,voltmeter reads 5 mV high,voltage,6.285,38.483,-1.403
-Mixed7,voltmeter reads 5 mV high,both,0.674,2.091,-1.308
+Mixed7,voltmeter reads 5 mV high,voltage,6.237,38.062,-1.403
+Mixed7,voltmeter reads 5 mV high,both,0.677,2.083,-1.322
 Mixed8,nothing added,counter,0.088,0.169,-0.158
-Mixed8,nothing added,voltage,5.984,38.236,-1.861
-Mixed8,nothing added,both,1.131,2.065,-1.9
+Mixed8,nothing added,voltage,5.964,37.905,-1.861
+Mixed8,nothing added,both,1.137,2.06,-1.913
 Mixed8,current reads 50 mA low,counter,2.394,4.137,4.137
-Mixed8,current reads 50 mA low,voltage,6.026,38.082,-1.94
-Mixed8,current reads 50 mA low,both,1.1,2.076,-1.709
+Mixed8,current reads 50 mA low,voltage,6.006,37.751,-1.941
+Mixed8,current reads 50 mA low,both,1.106,2.068,-1.722
 Mixed8,current reads 50 mA high,counter,2.566,4.453,-4.453
-Mixed8,current reads 50 mA high,voltage,5.954,38.391,-1.783
-Mixed8,current reads 50 mA high,both,1.164,2.092,-2.092
+Mixed8,current reads 50 mA high,voltage,5.933,38.058,-1.782
+Mixed8,current reads 50 mA high,both,1.17,2.106,-2.105
 Mixed8,starts 10% too low,counter,9.909,10.154,-7.918
-Mixed8,starts 10% too low,voltage,5.984,38.236,-1.861
-Mixed8,starts 10% too low,both,2.391,10.0,-1.9
+Mixed8,starts 10% too low,voltage,5.964,37.905,-1.861
+Mixed8,starts 10% too low,both,2.394,10.0,-1.913
 Mixed8,starts 10% too high,counter,9.937,10.007,9.875
-Mixed8,starts 10% too high,voltage,6.157,38.236,-1.861
-Mixed8,starts 10% too high,both,2.455,10.001,-1.9
+Mixed8,starts 10% too high,voltage,6.121,37.905,-1.861
+Mixed8,starts 10% too high,both,2.458,10.001,-1.913
 Mixed8,voltmeter reads 5 mV low,counter,0.088,0.169,-0.158
-Mixed8,voltmeter reads 5 mV low,voltage,6.091,37.893,-2.036
-Mixed8,voltmeter reads 5 mV low,both,1.566,2.754,-2.141
+Mixed8,voltmeter reads 5 mV low,voltage,6.071,37.561,-2.036
+Mixed8,voltmeter reads 5 mV low,both,1.572,2.745,-2.154
 Mixed8,voltmeter reads 5 mV high,counter,0.088,0.169,-0.158
-Mixed8,voltmeter reads 5 mV high,voltage,5.933,38.555,-1.687
-Mixed8,voltmeter reads 5 mV high,both,0.88,2.157,-1.658
+Mixed8,voltmeter reads 5 mV high,voltage,5.912,38.248,-1.687
+Mixed8,voltmeter reads 5 mV high,both,0.885,2.165,-1.672

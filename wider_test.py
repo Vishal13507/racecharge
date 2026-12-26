@@ -46,6 +46,14 @@ def find_settings(cases):
 
 # ---------- One row of results ----------
 
+def result_of(rules):
+    """'passed', 'failed' with the numbers of the rules it failed, or 'not fully tested'."""
+    failed = [str(n) for n, passed in enumerate(rules, 1) if passed is False]
+    if failed:
+        return f"failed ({', '.join(failed)})"
+    return "not fully tested" if None in rules else "passed"
+
+
 def judge(case, true_cell, used_cell, labels):
     """Test one case. The car uses used_cell. true_cell is what the battery really is."""
     capacity = true_cell["capacity_ah"]
@@ -67,7 +75,7 @@ def judge(case, true_cell, used_cell, labels):
         return np.array([r["lost_km"] for r in rows])
 
     def rules(effect=effect, **changes):
-        """Lost km without and with the corrector, and the three pass rules. None = not tested."""
+        """Lost km without and with the corrector, long day km apart, and the three pass rules."""
         alone, both = lost_km(False, effect, **changes), lost_km(True, effect, **changes)
         limit = SAME * pack(car, true_cell)["km"]
         long_apart = None
@@ -84,7 +92,11 @@ def judge(case, true_cell, used_cell, labels):
     cold_car = {**car, "degrees_above_25c": abs(case[1] - 25)}
     cold_sensors = [{**s, "offset_a": 0.5} if "ACS772" in s["name"] and case[1] < 25 else s
                     for s in sensors]  # its offset limit below 25 C is 20 mV / 40 mV per A
-    no_us06 = {n: e for n, e in effect.items() if n != "US06"}
+
+    def without(start):
+        """Rule 3 without the drives whose name starts like this. Added after the results."""
+        return rules({n: e for n, e in effect.items() if not n.startswith(start)})[3][2]
+
     price = [s["price_usd"] for s in sensors]
     better = np.minimum(alone, both)  # each sensor with whichever method suits it
     # How many sensors the corrector would help if the lab's "truth" were off by its rated limit.
@@ -100,7 +112,7 @@ def judge(case, true_cell, used_cell, labels):
         return {n: measure_drive((t, a, v, celsius + by, true), used_cell, average, run_in_c)
                 for n, (t, a, v, celsius, true) in tests.items()}
 
-    thermometer = [with_thermometer_off(by) for by in (-THERMOMETER_OFF, THERMOMETER_OFF)]
+    cold, hot = (with_thermometer_off(by) for by in (-THERMOMETER_OFF, THERMOMETER_OFF))
     return dict(
         battery=case[0], celsius=case[1], **labels,
         range_km=pack(car, true_cell)["km"],
@@ -109,8 +121,11 @@ def judge(case, true_cell, used_cell, labels):
         lost_low=both.min(), lost_high=both.max(),
         sensors_helped=int((both < alone).sum()),
         rule_1_same=passed[0], rule_2_long_day=passed[1], rule_3_worth_using=passed[2],
-        passes=all(passed),
-        beats_best_alone=bool(both.max() < alone.min()),  # Sai's second question
+        result=result_of(passed),
+        # The two questions of the plan, each with its own answer.
+        sensors_about_the_same=("no" if False in passed[:2] else
+                                "yes, long day not tested" if passed[1] is None else "yes"),
+        beats_best_sensor_alone="yes" if both.max() < alone.min() else "no",
         test_drives=len(tests), corrector_own_error=max(e["own"] for e in effect.values()),
         worst_drive=max(effect, key=lambda n: effect[n]["own"]),
         per_amp_offset=max(e["per_amp_offset"] for e in effect.values()), per_amp_offset_long_day=slow,
@@ -118,11 +133,11 @@ def judge(case, true_cell, used_cell, labels):
         tester_limit_percent=tester_limit,
         helped_if_truth_off_low=helped_if_own_error_moves(+tester_limit),
         helped_if_truth_off_high=helped_if_own_error_moves(-tester_limit),
-        same_rules_95_in_100=rules(rule="95 in 100")[3] == passed,
-        same_rules_cold_sensors=rules(car=cold_car, sensors=cold_sensors)[3] == passed,
-        same_rules_thermometer_off=all(rules(e)[3] == passed for e in thermometer),
-        own_error_thermometer_off=max(d["own"] for e in thermometer for d in e.values()),
-        rule_3_without_us06=rules(no_us06)[3][2],
+        result_95_in_100=result_of(rules(rule="95 in 100")[3]),
+        result_cold_sensors=result_of(rules(car=cold_car, sensors=cold_sensors)[3]),
+        result_thermometer_low=result_of(rules(cold)[3]),
+        result_thermometer_high=result_of(rules(hot)[3]),
+        rule_3_without_us06=without("US06"), rule_3_without_highway=without("HWF"),
         cheapest_behind_dearest_km=better[np.argmin(price)] - better[np.argmax(price)])
 
 
@@ -143,27 +158,6 @@ def run_all(cases=CASES):
 
 # ---------- Words and tables ----------
 
-def outcome(row):
-    """'passes', 'fails' with the numbers of the rules it failed, or 'not fully tested'."""
-    rules = [row["rule_1_same"], row["rule_2_long_day"], row["rule_3_worth_using"]]
-    failed = [str(n) for n, passed in enumerate(rules, 1) if passed is False]
-    if failed:
-        return f"**fails** ({', '.join(failed)})"
-    return "not fully tested" if None in rules else "passes"
-
-
-def about_the_same(row):
-    """Question 1: are all sensors about the same with the corrector? Rules 1 and 2."""
-    if row["rule_1_same"] and row["rule_2_long_day"] is None:
-        return "yes, long day not tested"
-    return "yes" if row["rule_1_same"] and row["rule_2_long_day"] else "**no**"
-
-
-def beats_the_best(row):
-    """Question 2: does the worst sensor with the corrector beat the best one without it?"""
-    return "yes" if row["beats_best_alone"] else "**no**"
-
-
 def pick(rows, resistance="looked up", settings="own", new_battery=None):
     """{case: row} for one kind of row. new_battery: True, False, or None for all."""
     return {(r["battery"], r["celsius"]): r for r in rows
@@ -175,9 +169,9 @@ def readme_rows(rows, new_battery):
     """One README table: the 12 old cases, or the new battery."""
     before = pick(rows, "fixed", new_battery=new_battery)
     for case, r in pick(rows, new_battery=new_battery).items():
-        yield [f"{case[0]}, {case[1]} C", f"{r['spread_km']:.1f}", about_the_same(r),
-               f"{r['lost_high']:.1f}", f"{r['lost_alone_low']:.1f}", beats_the_best(r),
-               outcome(before[case]), outcome(r)]
+        yield [f"{case[0]}, {case[1]} C", f"{r['spread_km']:.1f}", r["sensors_about_the_same"],
+               f"{r['lost_high']:.1f}", f"{r['lost_alone_low']:.1f}", r["beats_best_sensor_alone"],
+               before[case]["result"], f"**{r['result']}**"]
 
 
 def main(cases=CASES):
@@ -188,17 +182,17 @@ def main(cases=CASES):
         print()
     for r in rows:
         long_day = r["spread_long_day_km"]
-        print(f"{r['battery']:18}{r['celsius']:4} C {r['resistance']:10}{r['settings']:10} "
-              f"range {r['range_km']:.0f} km | {outcome(r):18} apart {r['spread_km']:.2f}, long day "
+        print(f"{r['battery']:18}{r['celsius']:4} C {r['resistance']:10}{r['settings']:10} {r['result']:17}"
+              f"| range {r['range_km']:.0f} km, apart {r['spread_km']:.2f}, long day "
               f"{'not tested' if long_day is None else f'{long_day:.2f}'}, lost {r['lost_low']:.1f} to "
               f"{r['lost_high']:.1f}, alone from {r['lost_alone_low']:.1f}, helps {r['sensors_helped']} | "
               f"own error {r['corrector_own_error']:.1f}% on {r['worst_drive']}, "
               f"{r['corrector_seconds']} s, {r['test_drives']} drives, tester limit "
               f"{r['tester_limit_percent']:.1f}% (then helps {r['helped_if_truth_off_low']} to "
-              f"{r['helped_if_truth_off_high']}) | same rules with: 95 in 100 {r['same_rules_95_in_100']}, "
-              f"cold sensors {r['same_rules_cold_sensors']}, thermometer off "
-              f"{r['same_rules_thermometer_off']} ({r['own_error_thermometer_off']:.1f}%) | "
-              f"rule 3 without US06 {r['rule_3_without_us06']}, "
+              f"{r['helped_if_truth_off_high']}) | 95 in 100 {r['result_95_in_100']}, cold sensors "
+              f"{r['result_cold_sensors']}, thermometer -2 C {r['result_thermometer_low']}, +2 C "
+              f"{r['result_thermometer_high']} | rule 3 without US06 {r['rule_3_without_us06']}, without "
+              f"highway {r['rule_3_without_highway']} | "
               f"cheapest {r['cheapest_behind_dearest_km']:.1f} km behind dearest")
     return rows
 

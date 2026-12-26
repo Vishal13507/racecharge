@@ -5,13 +5,19 @@
 .name { font-weight: 800; font-size: 1.1rem; line-height: 1.2; }
 .name small { display: block; font-weight: 400; font-size: .95rem; }
 .cell, .key i { display: grid; place-items: center; border-radius: 12px; color: #fff; font-weight: 800; font-style: normal; }
+.group { grid-column: 1 / -1; padding-top: .5rem; font-weight: 700; color: #0F5F59; }
 .cell { height: 64px; font-size: 1.6rem; }
+.cell.partly, .key .partly { background: #FFF0C7; color: #21363A; border: 2px solid #21363A; }
+.cell.none { background: none; color: #21363A; font-size: .95rem; font-weight: 400; }
 .cell b, .key b { background: #FFF9EE; color: #A83A26; border-radius: 50%; width: 1.5em; height: 1.5em; display: grid; place-items: center; }
 .key { display: flex; flex-wrap: wrap; gap: .5rem 1.75rem; margin-top: 1.1rem !important; font-size: 1rem; }
 .key span { display: flex; align-items: center; gap: .6rem; } .key i { flex: none; width: 44px; height: 26px; border-radius: 7px; } .key b { font-size: .75rem; }
+.asks { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1.5rem !important; }
+.asks > div { background: #FFF9EE; border-radius: 16px; padding: 1rem 1.25rem; } .asks dt { font-weight: 800; font-size: 1.1rem; }
 @container (max-width: 700px) {
   .panel { padding: 1rem; }
   .grid { grid-template-columns: repeat(6, 1fr); gap: .35rem; }
   .corner { display: none; } .name { grid-column: 1 / -1; padding-top: .6rem; } .name small { display: inline; }
+  .asks { grid-template-columns: 1fr; } .cell.none { font-size: .75rem; line-height: 1.1; text-align: center; }
   .head { font-size: .95rem; } .cell { height: 46px; font-size: 1.15rem; border-radius: 9px; }
 }

@@ -113,18 +113,35 @@ def your_car_numbers(sensor, rows, car, cell, effect, **options):
 
 # ---------- 5. Proof ----------
 
+NEW_BATTERY = "Panasonic 18650PF"
+NOTES = {"LG HG2": "the battery in this app", "Samsung 30T": "a second battery",
+         NEW_BATTERY: "new: tested after the plan was saved"}
+
+
 def proof_numbers():
-    """Pass or fail for each battery and temperature, as saved by wider_test.py."""
-    with open(HERE / "results" / "wider_test.csv", encoding="utf-8") as f:
+    """The results saved by wider_test.py: the two batteries seen before, and the new one, kept apart."""
+    with open(HERE / "results" / "temperature_test.csv", encoding="utf-8") as f:
         rows = [r for r in csv.DictReader(f) if r["settings"] == "own"]
-    celsius = sorted({int(r["celsius"]) for r in rows}, reverse=True)
-    held = {(r["battery"], int(r["celsius"])): r["holds"] == "True" for r in rows}
-    notes = {"LG HG2": "the battery in this app", "Samsung 30T": "a second battery"}
-    return dict(celsius=celsius, passed=sum(held.values()), tests=len(held),
-                table=[{"Battery": r["battery"], "°C": int(r["celsius"]), "Km apart": float(r["spread_km"]),
-                        "Held back, on": f"{float(r['lost_low']):.1f} to {float(r['lost_high']):.1f} km",
-                        "Held back, off": f"{float(r['lost_alone_low']):.1f} to "
-                                          f"{float(r['lost_alone_high']):.1f} km",
-                        "Result": "passed" if r["holds"] == "True" else "failed"} for r in rows],
-                batteries=[dict(name=b, note=note, holds=[held[b, c] for c in celsius])
-                           for b, note in notes.items()])
+    now = [r for r in rows if r["resistance"] == "looked up"]
+    before = {(r["battery"], r["celsius"]): r["result"] for r in rows if r["resistance"] == "fixed"}
+    celsius = sorted({int(r["celsius"]) for r in now}, reverse=True)
+    result = {(r["battery"], int(r["celsius"])): r["result"] for r in now}
+
+    def group(is_new):
+        mine = [r for r in now if (r["battery"] == NEW_BATTERY) == is_new]
+        return dict(
+            tests=len(mine), passed=sum(r["result"] == "passed" for r in mine),
+            same=sum(r["sensors_about_the_same"] != "no" for r in mine),
+            no_long_day=sum("not tested" in r["sensors_about_the_same"] for r in mine),
+            beats=sum(r["beats_best_sensor_alone"] == "yes" for r in mine),
+            batteries=[dict(name=b, note=note, results=[result.get((b, c), "no test") for c in celsius])
+                       for b, note in NOTES.items() if (b == NEW_BATTERY) == is_new],
+            table=[{"Battery": r["battery"], "°C": int(r["celsius"]), "Km apart": float(r["spread_km"]),
+                    "1. Sensors about the same?": r["sensors_about_the_same"],
+                    "Most km held back, on": float(r["lost_high"]),
+                    "Fewest km held back, off": float(r["lost_alone_low"]),
+                    "2. Beats the best sensor?": r["beats_best_sensor_alone"],
+                    "Before the lookup": before[r["battery"], r["celsius"]],
+                    "Result": r["result"]} for r in mine])
+
+    return dict(celsius=celsius, seen=group(False), new=group(True))

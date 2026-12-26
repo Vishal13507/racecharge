@@ -30,9 +30,12 @@ STYLE = """<style>
 
 LIMITS = """
 - **The road, cards and sliders** all use the LG battery at 25 °C.
-- **Cold:** at 0 °C and below the voltage is a poor guide to the charge, so Smart correction fails.
-- **Second battery:** the Samsung passed only at 40 °C. Without US06, a drive far harder than this car's,
-  it would also pass at 25, 10 and 0 °C.
+- **New battery:** the Panasonic is the fair test, and it passed none of 5. A steady highway drive fooled the
+  correction four times. A solar car also drives steadily, and the other two batteries had no such drive.
+- **Cold:** at −10 and −20 °C no battery passed. The passes at 0 °C are close calls: a battery thermometer
+  that is 2 °C off undoes them.
+- **The first 12 tests aren't a fair test any more.** We had seen their results before we picked this fix.
+- **The car needs a thermometer on the battery.** Without a reading, the gauge only counts.
 - **The lab's own meter** isn't perfect. If it were off by its full limit, some passes and fails could flip.
 - **No road test.** The drives are electric-car drives, and only one cell of each battery was tested.
 - **Too much current:** above its range a sensor stops counting. The km here don't show that.
@@ -178,6 +181,8 @@ def show_sources(sensors):
                 "One cell. The app uses the 25 °C tests.")
     st.markdown("**Second battery:** Samsung INR21700 30T 3Ah Li-ion Battery Data, P. Kollmeyer, M. Skells, McMaster "
                 "University, 2023, [Mendeley Data](https://doi.org/10.17632/9xyvy2njj3.2), CC BY 4.0.")
+    st.markdown("**New battery:** Panasonic 18650PF Li-ion Battery Data, P. Kollmeyer, tested at the University of "
+                "Wisconsin-Madison, 2018, [Mendeley Data](https://doi.org/10.17632/wykht8y7tg.1), CC BY 4.0.")
     for s in sensors:
         links = " ".join(f"[price {k + 1}]({u})" for k, u in enumerate(s["price_link"].split()))
         sheets = " ".join(f"[datasheet {k + 1}]({u})" for k, u in enumerate(s["datasheet"].split()))
@@ -204,7 +209,7 @@ def main():
 
     proof = proof_numbers()
     draw("road", {**road_numbers(sensors, saved, cell, effect),
-                  "passed": proof["passed"], "tests": proof["tests"]})
+                  **{group: {k: proof[group][k] for k in ("passed", "tests")} for group in ("seen", "new")}})
 
     heading("Small errors add up", "The sensor is only a tiny bit wrong. But the gauge adds that error every hour.")
     draw("drift", drift_numbers(sensors, saved, cell, effect))
@@ -219,9 +224,11 @@ def main():
 
     car, options = try_your_car(sensors, saved, cell, effect)
 
+    seen, new = proof["seen"], proof["new"]
     heading("Can you trust this?",
-            f"This result passed {proof['passed']} of {proof['tests']} lab tests. It fails in the cold, and in most "
-            "tests of a second battery.", anchor="proof")  # the line under the road leads here
+            f"It passed {seen['passed']} of {seen['tests']} lab tests on two batteries we had seen before. "
+            f"On a new battery it passed {new['passed']} of {new['tests']}.",
+            anchor="proof")  # the line under the road leads here
     draw("proof", proof)
     with st.expander("Data"):
         real_drive(sensors, car, cell)
@@ -229,10 +236,16 @@ def main():
         show_assumptions()
     with st.expander("Limits"):
         st.markdown(LIMITS)
-        st.dataframe(pd.DataFrame(proof["table"]), hide_index=True, width="stretch",
-                     height=35 * (len(proof["table"]) + 1) + 3,  # every row, no scrolling
-                     column_config={"Km apart": st.column_config.NumberColumn(format="%.1f")})
-        st.caption("Km apart: best against worst of the five sensors, with Smart correction on.")
+        for title, group in (("Two batteries we had seen before", seen), ("The new battery", new)):
+            st.markdown(f"**{title}:** passed {group['passed']} of {group['tests']}")
+            table = pd.DataFrame(group["table"])
+            st.dataframe(table, hide_index=True, width="stretch",
+                         height=35 * (len(table) + 1) + 3,  # every row, no scrolling
+                         column_config={c: st.column_config.NumberColumn(format="%.1f")
+                                        for c in table.columns if "km" in c.lower()})
+        st.caption("Km apart: best against worst of the five sensors, with Smart correction on. Question 2 puts "
+                   "the worst sensor with it on against the best one with it off. Failed (1), (2), (3): sensors "
+                   "too different, too different after a 19-hour day, or some sensor does better without it.")
     with st.expander("Sources"):
         show_sources(sensors)
     with st.expander("Full table"):

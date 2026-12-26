@@ -31,7 +31,7 @@ h1 { font-size: 2.9rem; font-weight: 800; letter-spacing: -.02em; line-height: 1
 .road .callout text { fill: #A83A26; }
 .tall { display: none; }
 
-/* What the 12 tests say, always in view next to the claim */
+/* What the lab tests say, always in view next to the claim */
 .proof { grid-area: proof; background: #FFF0C7; padding: .6rem 1.75rem; font-size: 1.05rem; }
 .passed, .proof a { font-weight: 700; } .proof a { color: #0F5F59; text-underline-offset: 3px; }
 

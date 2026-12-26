@@ -7,7 +7,7 @@ const ROADS = {  // the road's path and width, the car's size, and the height of
 };
 const EXPLAIN = {
   false: "The gauge only counts electricity in and out, so small errors add up.",
-  true: "The gauge also checks voltage, the battery's electrical pressure, to pull errors back.",
+  true: "The gauge also checks the battery's voltage (its electrical pressure) and temperature, to pull errors back.",
 };
 
 export default function ({ parentElement: root, data }) {
@@ -107,15 +107,16 @@ export default function ({ parentElement: root, data }) {
   const gain = Math.round(data.held_off - data.held_on);
   const gainPerfect = Math.round(data.held_off_perfect_chip - data.held_on_perfect_chip);
   const why = $("#gain-why"), more = $(".gain button");
-  $(".gain-text").textContent = `Up to about ${gain} km more, from software alone`;
+  $(".gain-text").textContent = `Up to about ${gain} km more, with the same current sensor`;
   why.textContent = `This is an estimate, for the LG battery at 25 °C. It assumes the converter chip, which turns the sensor's signal ` +
-    `into a number, reads a little wrong. With a perfect chip the gain is about ${gainPerfect} km.`;
+    `into a number, reads a little wrong. With a perfect chip the gain is about ${gainPerfect} km. The car also needs a thermometer on the battery.`;
   more.onclick = () => {
     why.hidden = !why.hidden;
     more.setAttribute("aria-expanded", !why.hidden);
   };
 
-  $(".passed").textContent = `Passed ${data.passed} of ${data.tests} lab tests.`;
+  $(".passed").textContent = `Passed ${data.seen.passed} of ${data.seen.tests} lab tests on two batteries, ` +
+    `and ${data.new.passed} of ${data.new.tests} on a new one.`;
   $(".note-sensor").textContent = `the ${data.sensor}, a $${data.price.toFixed(2)} current sensor. ` +
     "It measures the electricity going in and out of the battery.";
   $(".note-chip").textContent = `some car numbers, and a converter chip that reads ${data.converter_mv} mV wrong. ` +

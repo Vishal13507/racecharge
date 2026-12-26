@@ -1,9 +1,31 @@
-// A pass or fail square for each battery and temperature, read from results/wider_test.csv.
+// One square per battery and temperature, and two questions. Read from results/temperature_test.csv.
+const SQUARES = {  // result: [class, what is drawn, what is read aloud]
+  passed: ["solid", "✓", "Passed"],
+  failed: ["striped", "<b>✕</b>", "Failed"],
+  "not fully tested": ["partly", "?", "Not fully tested"],
+  "no test": ["none", "no test", "No test"],
+};
+
 export default function ({ parentElement: root, data }) {
   const degrees = data.celsius.map((c) => `<span class="head" role="columnheader">${String(c).replace("-", "−")}&nbsp;°C</span>`);
+  const square = (result) => {
+    const [cls, mark, words] = SQUARES[result.startsWith("failed") ? "failed" : result];
+    return `<span class="cell ${cls}" role="cell" aria-label="${words}">${mark}</span>`;
+  };
+  const rows = (group) => group.batteries.map((b) =>
+    `<div role="row"><p class="name" role="rowheader">${b.name} <small>${b.note}</small></p>` +
+    b.results.map(square).join("") + "</div>").join("");
+  const title = (words, group) => `<div role="row"><p class="group" role="cell">${words}: passed ${group.passed} of ${group.tests}</p></div>`;
   root.querySelector(".grid").innerHTML =
     `<div role="row"><span class="corner" role="columnheader"></span>${degrees.join("")}</div>` +
-    data.batteries.map((b) => `<div role="row"><p class="name" role="rowheader">${b.name} <small>${b.note}</small></p>` +
-      b.holds.map((ok) => ok ? '<span class="cell solid" role="cell" aria-label="Passed">✓</span>'
-        : '<span class="cell striped" role="cell" aria-label="Failed"><b>✕</b></span>').join("") + "</div>").join("");
+    title("Seen before", data.seen) + rows(data.seen) + title("New battery, the fair test", data.new) + rows(data.new);
+
+  const { seen, new: fresh } = data;
+  root.querySelector(".asks").innerHTML =
+    `<div><dt>Are all five sensors about the same with it on?</dt>
+      <dd>Seen before: yes in <b>${seen.same} of ${seen.tests}</b>.</dd>
+      <dd>New battery: yes in <b>${fresh.same} of ${fresh.tests}</b>, but ${fresh.no_long_day} of them had no long-day test.</dd></div>
+    <div><dt>Does it beat the best sensor without it?</dt>
+      <dd>Seen before: yes in <b>${seen.beats} of ${seen.tests}</b>.</dd>
+      <dd>New battery: yes in <b>${fresh.beats} of ${fresh.tests}</b>.</dd></div>`;
 }
