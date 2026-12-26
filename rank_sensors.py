@@ -1,5 +1,10 @@
-"""Step 4: print the sensor comparison and check whether the ranking survives other choices."""
+"""Step 4: compare the sensors and check whether the ranking survives other choices.
+
+Prints everything and saves it in results/step4_ranking.txt and step4_ranking.csv.
+"""
+import contextlib
 import csv
+import io
 
 from battery_data import HERE, load_cell
 from range_model import (RULES, best_to_buy_today, compare, load_car, load_corrector_effect,
@@ -105,4 +110,8 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    page = io.StringIO()
+    with contextlib.redirect_stdout(page):
+        main()
+    print(page.getvalue(), end="")
+    (HERE / "results" / "step4_ranking.txt").write_text(page.getvalue())

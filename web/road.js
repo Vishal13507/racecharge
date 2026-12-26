@@ -106,10 +106,12 @@ export default function ({ parentElement: root, data }) {
   // The gain, and how much of it leans on the assumed converter chip.
   const gain = Math.round(data.held_off - data.held_on);
   const gainPerfect = Math.round(data.held_off_perfect_chip - data.held_on_perfect_chip);
+  const gainZeroed = Math.round(data.held_off_zeroed - data.held_on_zeroed);
   const why = $("#gain-why"), more = $(".gain button");
-  $(".gain-text").textContent = `Up to about ${gain} km more, with the same current sensor`;
-  why.textContent = `This is an estimate, for the LG battery at 25 °C. It assumes the converter chip, which turns the sensor's signal ` +
-    `into a number, reads a little wrong. With a perfect chip the gain is about ${gainPerfect} km. The car also needs a thermometer on the battery.`;
+  $(".gain-text").textContent = `About ${gainZeroed} to ${gain} km more, with the same current sensor`;
+  why.textContent = `This is an estimate, for the LG battery at 25 °C. The ${gain} km assumes that the converter chip, which turns the sensor's ` +
+    `signal into a number, reads a little wrong. With a perfect chip the gain is about ${gainPerfect} km. If the driver zeroes the sensor ` +
+    `every morning, it is about ${gainZeroed} km. The car also needs a thermometer on the battery.`;
   more.onclick = () => {
     why.hidden = !why.hidden;
     more.setAttribute("aria-expanded", !why.hidden);

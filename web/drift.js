@@ -46,7 +46,9 @@ export default function ({ parentElement: root, data }) {
     `${percent(data.counted_percent)} of a full battery. With Smart correction it stays near ${percent(data.checked_percent)}.`);
   $(".note").innerHTML = `<strong>Estimate</strong> for the ${data.sensor}, in % of a full battery. Its ` +
     `${data.offset_a.toFixed(2)} A error includes ${data.chip_a.toFixed(2)} A we assumed for the converter chip. ` +
-    `Smart correction's ${percent(data.checked_percent)} is mostly its own error.`;
-  show(root.hour || 1);
+    `Smart correction's ${percent(data.checked_percent)} is mostly its own error, so counting alone is closer for the first ` +
+    `${Math.floor(data.checked_percent / data.percent_per_hour)} hours. Other errors add to this one, and together they hold back ` +
+    `${Math.round(data.held_off)} km.`;
+  show(root.hour || last);  // the whole day at first: for the first hours counting alone looks better
   return () => clearInterval(root.timer);
 }

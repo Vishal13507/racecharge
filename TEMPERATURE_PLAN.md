@@ -107,3 +107,6 @@ below, with its reason and what it changed.
 - **26 Dec 2026, after the results were in.** No best resistance landed on an end of the list, and no method, drive,
   setting or rule was changed. One extra check was added to explain the failures: rule 3 without the highway drive. It
   isn't scored. The saved file now also spells out each verdict in words. Every number stayed the same.
+- **26 Dec 2026, final review.** Two things the plan should have said. The Panasonic data also has "Trise" drives, in which the
+  cell warms up on purpose, and they were not used. And the LG and Samsung data do have highway drives, see the last note in
+  [WIDER_TEST_PLAN.md](WIDER_TEST_PLAN.md). No result changed.

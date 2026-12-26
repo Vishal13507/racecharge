@@ -152,4 +152,19 @@ def test_says_where_the_result_fails(app):
         assert list(table["Result"]) == [r["result"] for r in rows]
     words = " ".join(str(e.proto.body) for e in app.main if e.type == "html")
     assert (f"passed {shown['seen']['passed']} of 12 lab tests on two batteries we had seen before. "
-            f"On a new battery it passed {shown['new']['passed']} of 5.") in words
+            f"On a new battery it passed {shown['new']['passed']} of 5, mostly because steady highway driving fooled it.") in words
+
+
+# ---------- Found by the final review ----------
+
+def test_every_car_number_has_a_plain_name(app):
+    boxes = [*app.number_input, *app.select_slider, *app.slider]
+    assert not any("_" in b.label or " mv " in b.label or "25c" in b.label for b in boxes)
+    assert not any("reset error percent" in m.value or "25c" in m.value for m in app.markdown)
+
+
+def test_the_table_explains_how_no_sensor_can_beat_one(app):
+    labelled(app.toggle, "Smart correction").set_value(False).run()
+    lost = table(app)["Lost km"]
+    assert lost["No current sensor"] < lost["LEM CASR 50-NP"]  # so the page must say why
+    assert any("can beat a sensor that only counts" in c.value for c in app.caption)

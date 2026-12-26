@@ -6,7 +6,7 @@ Signs and units, used everywhere:
   celsius  the temperature of the cell itself, not of the air
 
 Missing readings (nan), same rule in core.c:
-  no amps                   keep the last estimate for this step
+  no amps or no time        keep the last estimate for this step
   no volts or temperature   count the amps, but skip the corrector
 """
 from math import isfinite
@@ -30,7 +30,7 @@ def look_up(reading, table):
 
 def update_charge(charge, amps, volts, celsius, dt, cell, use_corrector=True):
     """Move the charge estimate forward by one time step of dt seconds."""
-    if not isfinite(amps):
+    if not (isfinite(amps) and isfinite(dt)):
         return charge
 
     # 1. Charge counter: amps x hours = the amp-hours that just left the cell.
@@ -52,11 +52,13 @@ def update_charge(charge, amps, volts, celsius, dt, cell, use_corrector=True):
         step = min(1.0, dt / cell["corrector_seconds"])
         charge = charge + (voltage_charge - charge) * step
 
-    return min(1.0, max(0.0, charge))  # a cell can't be under empty or over full
+    return min(max(charge, 0.0), 1.0)  # a cell can't be under empty or over full
 
 
 def run_cycle(times, amps, volts, celsius, start_charge, cell, use_corrector=True):
-    """Estimate charge at every sample of a drive. Returns a list as long as times."""
+    """Estimate charge at every sample of a drive. Returns a list as long as times.
+
+    Needs at least one sample. A missing start charge (nan) stays missing."""
     charge = start_charge
     history = [charge]
     for k in range(1, len(times)):

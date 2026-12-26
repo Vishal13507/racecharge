@@ -43,12 +43,14 @@ def held_back(sensor, car, cell, effect, corrector, **options):
 def road_numbers(sensors, car, cell, effect, name=SENSOR):
     sensor = next(s for s in sensors if s["name"] == name)
     perfect = {**car, "converter_error_mv": 0.0}
+    zeroed = [held_back(sensor, car, cell, effect, on, zeroed=True) for on in (False, True)]
     return dict(sensor=name, price=sensor["price_usd"], total_km=pack(car, cell)["km"],
                 held_off=held_back(sensor, car, cell, effect, False),  # charge counter alone
                 held_on=held_back(sensor, car, cell, effect, True),    # plus the voltage corrector
                 converter_mv=car["converter_error_mv"],
                 held_off_perfect_chip=held_back(sensor, perfect, cell, effect, False),
-                held_on_perfect_chip=held_back(sensor, perfect, cell, effect, True))
+                held_on_perfect_chip=held_back(sensor, perfect, cell, effect, True),
+                held_off_zeroed=zeroed[0], held_on_zeroed=zeroed[1])  # sensor zeroed each morning
 
 
 # ---------- 2. Small errors add up ----------
@@ -60,6 +62,7 @@ def drift_numbers(sensors, car, cell, effect, name=SENSOR):
     counted = parts_counter_alone(sensor, car, cell)["offset"]      # after the whole day
     checked = parts_with_corrector(sensor, car, worst_drive(effect))
     return dict(sensor=name, hours=round(car["hours_between_resets"]), offset_a=offset,
+                held_off=held_back(sensor, car, cell, effect, False),
                 chip_a=car["converter_error_mv"] / sensor["mv_per_amp"],
                 percent_per_hour=counted / car["hours_between_resets"], counted_percent=counted,
                 # The voltage check stops the growth, but has an error of its own ("method").
@@ -79,6 +82,8 @@ def card_numbers(sensors, car, cell, effect):
     for s in sorted(sensors, key=lambda s: s["price_usd"]):
         row = on[s["name"]]
         notes = []
+        if s["name"] == today:
+            notes.append("Our pick because it is the best value of those in stock and big enough for this car.")
         if not row["in_stock"]:
             notes.append(f"Out of stock: {s['stock_note']}.")
         if row["too_small"]:
@@ -115,7 +120,7 @@ def your_car_numbers(sensor, rows, car, cell, effect, **options):
 
 NEW_BATTERY = "Panasonic 18650PF"
 NOTES = {"LG HG2": "the battery in this app", "Samsung 30T": "a second battery",
-         NEW_BATTERY: "new: tested after the plan was saved"}
+         NEW_BATTERY: "tested only after the rules were saved"}
 
 
 def proof_numbers():

@@ -10,7 +10,8 @@ HERE = Path(__file__).parent
 # The setup and test lists never overlap. All tuning uses setup only. See the three test plans.
 SETUP = ["UDDS", "LA92", "Mixed1", "Mixed2"]
 TEST = ["US06", "Mixed3", "Mixed4", "Mixed5", "Mixed6", "Mixed7", "Mixed8"]
-# HWFET is not listed for the LG: its 25 C record is 600 s at zero amps, so there is no drive in it.
+# HWFET, a steady highway drive, is in neither list. The LG's 25 C record of it is empty (600 s at zero amps).
+# The LG's other temperatures and the Samsung do have one. It was not downloaded or used. See the README.
 
 # How each battery's files are named. "special" holds tests whose file is spelled another way.
 BATTERIES = {

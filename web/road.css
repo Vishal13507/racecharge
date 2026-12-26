@@ -33,7 +33,7 @@ h1 { font-size: 2.9rem; font-weight: 800; letter-spacing: -.02em; line-height: 1
 
 /* What the lab tests say, always in view next to the claim */
 .proof { grid-area: proof; background: #FFF0C7; padding: .6rem 1.75rem; font-size: 1.05rem; }
-.passed, .proof a { font-weight: 700; } .proof a { color: #0F5F59; text-underline-offset: 3px; }
+.passed, .proof a { font-weight: 700; } .proof a { white-space: nowrap; color: #0F5F59; text-underline-offset: 3px; }
 
 /* The answers */
 .results { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; padding: 1.25rem 0 1.5rem 1.75rem; }
@@ -72,12 +72,13 @@ h1 { font-size: 2.9rem; font-weight: 800; letter-spacing: -.02em; line-height: 1
   h1 { font-size: 1.9rem; }
   .intro { font-size: 1.05rem; line-height: 1.35; margin: .35rem 0 1.5rem; }
   .wide { display: none; } .tall { display: block; }
+  .try { font-size: .9rem; padding: .1rem .7rem; top: -26px; }
   .switch { margin: .75rem 0 .5rem .85rem; } .name { font-size: 1.35rem; }
-  .results { padding: 0 1rem .55rem; gap: .75rem; }
-  .proof { padding: .4rem 1rem; font-size: .92rem; line-height: 1.3; } .results .hint { display: none; }
+  .results { padding: 0 1rem .4rem; gap: .75rem; }
+  .proof { padding: .3rem 1rem; font-size: .92rem; line-height: 1.3; } .results .hint { display: none; }
   .results dt { font-size: 1rem; gap: .4rem; } .results i { width: 28px; height: 14px; }
   .results b { font-size: 2.7rem; line-height: 1; } .results dd { font-size: 1.2rem; }
-  .explain { font-size: 1rem; line-height: 1.35; padding: .55rem 1rem .9rem; } .gain { padding: .65rem 1rem 0; } .gain button { font-size: 1.05rem; }
+  .explain { font-size: 1rem; line-height: 1.35; padding: .4rem 1rem .9rem; } .gain { padding: .45rem 1rem 0; } .gain button { font-size: 1.05rem; }
   .know { padding: .9rem 1rem 0; font-size: 1rem; }
 }
 @media (prefers-reduced-motion: reduce) { .wrap * { transition: none !important; animation: none !important; } }

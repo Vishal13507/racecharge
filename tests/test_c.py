@@ -69,3 +69,13 @@ def test_both_skip_the_corrector_without_a_temperature():
     readings = [0, 600], [2, 2], [3.0, 3.0], [25, NAN]
     for run in (run_in_c, run_cycle):
         assert run(*readings, 0.5, CELL)[-1] == run(*readings, 0.5, CELL, False)[-1]
+
+
+def test_both_treat_a_missing_time_or_start_the_same_way():
+    """Found by the final review: Python turned a missing time into an EMPTY battery, and C into nan."""
+    for run in (run_in_c, run_cycle):
+        history = list(run([0, NAN, 2, 3], [1.0] * 4, [3.6] * 4, [25] * 4, 0.5, CELL, False))
+        assert history[:3] == [0.5, 0.5, 0.5]                  # keep the last estimate
+        assert history[3] == pytest.approx(0.5 - 1 / 3600 / CELL["capacity_ah"])  # then count again
+        assert np.isnan(run([0, 1], [1.0] * 2, [3.6] * 2, [25] * 2, NAN, CELL)).all()  # never "empty"
+    assert biggest_difference([0, INF, 2, NAN, 4, 5], [1.0] * 6, [3.6] * 6, [25] * 6, 0.5, True) <= LIMIT

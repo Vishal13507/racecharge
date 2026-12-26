@@ -1,6 +1,6 @@
 name,value,unit,status,source,reason
 cells_in_series,28,cells,assumed,,"About 100 V, a common solar-car motor voltage. Change it to match your car."
-cells_in_parallel,10,cells,assumed,,"28 x 10 of these 3.0 Ah, 3.6 V cells is 3.02 kWh, the most whole rows that fit the 11 MJ (3.06 kWh) limit in rule 2.5.2 of the 2025 World Solar Challenge: https://worldsolarchallenge.org/files/3297_2025_bwsc_regulations_release_v20_published_28_october_2024.pdf"
+cells_in_parallel,10,cells,assumed,,"28 x 10 of these 3.0 Ah, 3.6 V cells is 3.02 kWh on paper (2.9 kWh as tested), the most whole rows that fit the 11 MJ (3.06 kWh) limit in rule 2.5.2 of the 2025 World Solar Challenge: https://worldsolarchallenge.org/files/3297_2025_bwsc_regulations_release_v20_published_28_october_2024.pdf"
 wh_per_km,13.1,Wh/km,sourced,https://core.ac.uk/download/32425613.pdf,"Sunswift IV uses about 1050 Wh in one hour at 80 km/h (Doig and Beves, page 2). 1050 / 80 = 13.1. An older, very slippery car."
 hours_between_resets,9,hours,sourced,https://www.bridgestone.com/bwsc/about/rules,World Solar Challenge driving runs 8:00 to 17:00. We assume the charge is reset from a rested voltage each morning.
 battery_used_between_resets,1.0,of a full battery,assumed,,Worst case: one whole battery drained between resets. A sensor's gain error grows with this.

@@ -26,6 +26,12 @@ LEFT_OUT = {
 
 
 @pytest.fixture(scope="module")
+def readme():
+    """The README on one line, without bold marks."""
+    return " ".join((HERE / "README.md").read_text(encoding="utf-8").replace("**", "").split())
+
+
+@pytest.fixture(scope="module")
 def settings():
     """{case: (with one fixed resistance, with the lookup)}, found again from the setup files."""
     build()
@@ -163,28 +169,54 @@ def test_c_and_python_agree_on_a_cold_drive_of_each_battery(cold):
         assert np.abs(c - np.array(python)).max() <= 1e-9, case
 
 
-def test_model_matches_a_full_simulation_in_the_cold(cold):
-    """Push all of a sensor's limits the same bad way at once, on the real drives."""
+def reserve_against_simulation(job):
+    """Reserve minus the worst error when all of a sensor's limits push the same bad way at once, on the real
+    test drives. In % of charge: the smallest and largest over the five sensors. Also where the drives end."""
+    case, cell = job
     car = load_car()
     n = car["cells_in_parallel"]
-    for case, cell, drives in cold:
-        effect = {k: w.measure_drive(d, cell, 1.0, run_in_c) for k, d in drives.items()}
-        for sensor, row in zip(load_sensors(), compare(load_sensors(), car, cell, effect)[1:]):
-            offset, gain, _ = sensor_limits(sensor, car)
-            worst = 0
-            for times, amps, volts, celsius, true in drives.values():
-                for sign in (1, -1):
-                    read = amps * (1 + sign * gain / 100) + sign * offset / n
-                    faded = {**cell, "capacity_ah": cell["capacity_ah"]
-                             / (1 + sign * car["capacity_error_percent"] / 100)}
-                    e = run_in_c(times, read, volts - sign * car["voltmeter_error_mv"] / 1000,
-                                 celsius, 1.0, faded) - true
-                    worst = max(worst, 100 * np.abs(e).max())
-            # Never too small. A little too big is expected: the model adds up each cause's worst
-            # moment, though they come at different times. The Panasonic at -20 C, where the reserve
-            # is about 9%, has the biggest gap: 1.4% of charge. The others checked are under 1%.
-            limit = 1.5 if case == (NEW, -20) else 1.0
-            assert -0.2 < row["reserve_percent"] - worst < limit, (case, sensor["name"])
+    drives = drives_of(case, "test", cell["capacity_ah"])
+    effect = {k: w.measure_drive(d, cell, 1.0, run_in_c) for k, d in drives.items()}
+    gaps = []
+    for sensor, row in zip(load_sensors(), compare(load_sensors(), car, cell, effect)[1:]):
+        offset, gain, _ = sensor_limits(sensor, car)
+        worst = 0
+        for times, amps, volts, celsius, true in drives.values():
+            for sign in (1, -1):
+                read = amps * (1 + sign * gain / 100) + sign * offset / n
+                faded = {**cell, "capacity_ah": cell["capacity_ah"]
+                         / (1 + sign * car["capacity_error_percent"] / 100)}
+                e = run_in_c(times, read, volts - sign * car["voltmeter_error_mv"] / 1000,
+                             celsius, 1.0, faded) - true
+                worst = max(worst, 100 * np.abs(e).max())
+        gaps.append(row["reserve_percent"] - worst)
+    ends = [100 * d[4][-1] for d in drives.values()]
+    return case, min(gaps), max(gaps), min(ends), max(ends)
+
+
+def test_reserve_matches_a_full_simulation_in_every_case(settings, readme):
+    """The model adds up each cause's worst moment, though they come at different times. So the reserve is
+    mostly a little too big. The README gives the exact figures, and says where it is a hair too small."""
+    with Pool() as pool:
+        found = {c: x for c, *x in pool.map(reserve_against_simulation,
+                                            [(c, settings[c][1]) for c in w.CASES], chunksize=1)}
+    worst_case = found.pop((NEW, -20))
+    low, high = min(x[0] for x in found.values()), max(x[1] for x in found.values())
+    assert (f"gave between {-low:.1f}% of charge more and {high:.1f}% less, and {worst_case[1]:.1f}% less for "
+            "the Panasonic at -20 C") in readme
+    assert {c for c, x in found.items() if x[0] < -0.02} == {("LG HG2", 0), ("Samsung 30T", 10)}
+    assert "a hair too small in two cases (LG at 0 C, Samsung at 10 C)" in readme
+    lg, samsung = found["LG HG2", -20], found["Samsung 30T", -20]
+    assert (f"at -20 C the drives stop at {lg[2]:.0f} to {lg[3]:.0f}% charge on the LG, {samsung[2]:.0f}% on the "
+            f"Samsung and {worst_case[2]:.0f}% on the Panasonic") in readme
+
+
+def test_the_passes_at_0_c_hang_on_the_assumed_morning_reset_error(settings, readme, monkeypatch):
+    better_night = {**load_car(), "reset_error_percent": 1.4}  # car.csv: a night may remove up to 0.5 of the 1.9
+    monkeypatch.setattr(w, "load_car", lambda: better_night)
+    for case in (("LG HG2", 0), ("Samsung 30T", 0)):
+        assert w.judge(case, settings[case][1], settings[case][1], {})["result"] == "failed (3)"
+    assert "could bring it down to 1.4%, and then both turn into failures" in readme
 
 
 def test_readme_tables_match_the_results(fresh):

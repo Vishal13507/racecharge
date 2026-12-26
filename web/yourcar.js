@@ -10,7 +10,8 @@ export default function ({ parentElement: root, data }) {
   });
   const matters = data.apart_km < 0.01 * data.total_km ? "barely matters" : "still matters";
   root.querySelector(".best").innerHTML = `<strong>Estimate</strong> with the ${data.sensor}. ` +
-    (data.best ? `Best sensor to buy: <strong>${data.best}</strong>. `
-      : "No sensor here helps, was in stock and is big enough for this car. ") +
-    `On the LG battery at 25 °C, the choice ${matters} with the switch on: all five are within ${data.apart_km.toFixed(1)} km.`;
+    (data.best ? `Best sensor to buy: <strong>${data.best}</strong>, the best value in stock that is big enough. `
+      : "None of the five sensors is worth buying, in stock and big enough for this car. ") +
+    (data.held_on >= data.total_km ? "With errors this big, no distance is safe."
+      : `On the LG battery at 25 °C, the choice ${matters} with the switch on: all five are within ${data.apart_km.toFixed(1)} km.`);
 }

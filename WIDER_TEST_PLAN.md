@@ -110,3 +110,7 @@ written down here with its date and what it changed.
   US06, the cheapest sensor against the dearest when each uses its better method, and how mark 3 would change if the
   lab's truth were off by the tester's rated limit. They aren't scored. No mark, drive or setting was
   changed after the results.
+- **26 Dec 2026, final review.** The list of left-out files above is not complete. Both datasets also have a steady highway
+  drive (HWFET): the Samsung at every temperature, and the LG at every one but 25 C, where the file is empty. The LG's
+  empty file was the reason it was in neither list, and the others were not noticed. They have still not been downloaded or
+  run, so no result changed.

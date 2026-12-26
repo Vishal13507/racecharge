@@ -12,7 +12,8 @@ same five are 29 km apart.
 **On a new battery it did not hold up.** The corrector now looks up the battery's resistance from its temperature.
 That took the two batteries I had already seen from 4 to 7 passes out of 12. Then I tried it on a third battery,
 whose results nobody had seen, and it passed **0 of 5**. The sensors still came out about the same. But the corrector was often
-worse than simply buying the best sensor. See [where it holds and where it fails](#where-it-holds-and-where-it-fails).
+worse than simply buying the best sensor, mostly because a steady highway drive fooled it. A solar car drives that way too,
+and the LG result below was not tested on it. See [where it holds and where it fails](#where-it-holds-and-where-it-fails).
 
 The LG cell at 25 C:
 
@@ -61,7 +62,8 @@ chip that turns their output into a number. I assumed it reads 2.4 mV wrong. Los
 
 **Does the order survive other choices?** I changed 13 assumptions one at a time, under two reserve
 rules. The INA228 stayed first except once: with the corrector half as good and the "95 in 100" rule it
-fell to third. The IVT-S was always last. Every version is in `results/step4_ranking.txt`.
+fell to third. The IVT-S was always last. Every version is in `results/step4_ranking.txt`. This checks the order of the
+sensors, not the passes and fails below.
 
 ## Where it holds, and where it fails
 
@@ -129,8 +131,9 @@ these same drives.
   It almost never stops. The resistances were fitted on stop-and-go drives, and they don't suit a steady one: the
   corrector read too low near the end at 25 and 10 C, and too high at -10 and -20 C, by 3.8 to 7.8%. Without the
   highway drive all four would pass rule 3. I checked that after seeing the results, so they still count as failures.
-- **That matters here, because a solar car also drives steadily.** The LG and Samsung data has no such drive, so
-  their passes don't cover it either.
+- **That matters here, because a solar car also drives steadily.** The LG and Samsung passes don't cover it. The lab
+  does have highway drives for the Samsung, and for the LG at every temperature but 25 C, where the file is empty. They
+  were never downloaded or used here, and an earlier version of this page wrongly said they didn't exist.
 - **Very hard driving still fools it on the Samsung at 10 C (rule 3).** On US06 it reads 4.9% wrong, and
   it would still fail without US06.
 - **In deep cold the corrector has to be slow (LG and Samsung at -10 and -20 C, rules 1 and 2).** The voltage is a poor guide
@@ -156,8 +159,15 @@ change in every row except the Panasonic at -20 C. The Panasonic's Readme gives 
 the others. The passes at 0 C are thin: a looser reserve rule also turns both into failures.
 The Panasonic's failure at 25 C is close too: only the IVT-S does better alone, by 0.2 km.
 
-LG at 40 C has only two usable test drives and Samsung at 40 C has four, so those passes are weaker. The Panasonic drives
-stop at 13 to 42% charge below 10 C, so an almost empty cold cell wasn't tested. All numbers:
+**The two passes at 0 C also hang on one assumed number,** the 1.9% morning reset error in `car.csv`. It only makes the
+counter alone look worse. A whole night's rest could bring it down to 1.4%, and then both turn into failures: 5 of 12
+instead of 7. Both that 1.9% and the 1.2% capacity error were worked out with the help of the LG's test drives. No setting of the
+corrector was.
+
+LG at 40 C has only two usable test drives and Samsung at 40 C has four, so those passes are weaker. An almost empty cold cell
+wasn't tested on any battery: at -20 C the drives stop at 36 to 38% charge on the LG, 14% on the Samsung and 42% on the Panasonic.
+The Panasonic data also has drives where the cell warms up on purpose ("Trise"), the most direct test of a temperature lookup.
+They weren't used. All numbers:
 `results/temperature_test.csv`. The results from before the lookup are in `results/wider_test.csv`.
 
 ## How it works
@@ -180,7 +190,7 @@ git clone https://github.com/Vishal13507/racecharge
 cd racecharge
 pip install -r requirements.txt
 python get_data.py          # downloads the battery data (250 MB) and checks every file
-python -m pytest            # all tests, about 5 minutes
+python -m pytest            # all tests, 5 to 8 minutes
 streamlit run app.py        # the app
 ```
 
@@ -200,7 +210,7 @@ To use your own car or sensor, edit `car.csv` or `sensors.csv`, or change the bo
 | `check_errors.py` | errors on the test drives, against the rules in `TEST_PLAN.md` |
 | `corrector_effect.py` | how much each kind of sensor error moves the corrected charge |
 | `range_model.py`, `rank_sensors.py` | reserve, lost km and the ranking |
-| `try_corrector_speeds.py` | what happens if each sensor gets its own corrector speed |
+| `try_corrector_speeds.py` | what happens if each sensor gets its own corrector speed, saved in `results/corrector_speeds.txt` |
 | `app.py`, `sections.py`, `web/` | the app: the page, the numbers for each section, and the drawings |
 | `wider_test.py` | all three batteries at every temperature, before and after the lookup |
 | `car.csv`, `sensors.csv` | every car and sensor number, with its source |
@@ -223,7 +233,7 @@ Average size of the error at the end of a drive, in % of a full cell. **The corr
 sensor worse.** C and Python give the same answer on all 504,272 test samples,
 and on a cold drive from each battery.
 
-**Missing readings:** with no amps, both versions keep the last estimate. With no volts, or with a missing or
+**Missing readings:** with no amps or no time, both versions keep the last estimate. With no volts, or with a missing or
 impossible temperature, they count the amps and skip the corrector.
 
 ## Limitations
@@ -233,7 +243,7 @@ impossible temperature, they count the amps and skip the corrector.
   is right to 1%.
 - **Three cells, one of each kind.** No aging study, and nothing hotter than 40 C, though the sensor box is assumed
   to be at 45 C. Every section except "Where it holds, and where it fails" is the LG cell at 25 C.
-- **The drives are electric-car drives.** None is a solar car's. The app's LG
+- **The drives are electric-car and electric-truck drives.** None is a solar car's. The app's LG
   result was never tested on a steady highway drive, and that is where the Panasonic failed. The Mixed
   test drives reuse the same road types as the setup drives.
 - **A slow day is a little worse.** On a 19 hour discharge a steady sensor error hurt 5.5% per amp instead
@@ -241,8 +251,9 @@ impossible temperature, they count the amps and skip the corrector.
 - **One corrector speed for all.** If each sensor gets its own best speed, the IVT-S improves to 3.7 lost
   km and the spread grows from 0.4 to 1.4 km. That is still under 1% of the range.
 - **The no-sensor case could be tuned better,** which would shrink every km gained.
-- **The reserve is a little cautious.** It adds up each cause's worst moment. Pushing all the errors at once in a full
-  simulation of eight cases gave up to 1% of charge less, and 1.4% less for the Panasonic at -20 C.
+- **The reserve is an estimate.** It adds up each cause's worst moment. Pushing all the errors at once in a full simulation of
+  all 17 cases gave between 0.1% of charge more and 0.8% less, and 1.4% less for the Panasonic at -20 C. So it is mostly
+  cautious, and a hair too small in two cases (LG at 0 C, Samsung at 10 C).
 - **The reserve counts errors both ways.** The biggest one (2.06%) is reading too low, which is the safe
   side. The biggest reading too high is 1.50%.
 - **The thermometer isn't in the km.** Its error is only checked as an extra (2 C off), and the lab's sat on the cell's
@@ -252,7 +263,8 @@ impossible temperature, they count the amps and skip the corrector.
   (2.4 mV), morning reset error (1.9%), and one full battery used between resets. Each reason is in `car.csv`.
 - **Price is for the sensor only.** Boards, wiring, isolation and converter chips cost extra.
 - **The LA 55-P** needs a resistor at its output. I assumed 50 ohm.
-- **The app** was tested in Chromium at desktop and phone sizes, not in Safari or Firefox.
+- **The app** was tested at desktop, tablet and phone sizes in Chromium 158, Firefox 136 and WebKitGTK 2.52. WebKit is Safari's
+  engine, but Safari itself, a real phone and the newest Firefox weren't tried.
 - **The C code** was tested with 64-bit numbers. Chips where `double` is 32 bits will drift slightly.
 
 ## Sources and licence

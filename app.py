@@ -23,6 +23,8 @@ STYLE = """<style>
 .lead {font-size: 1.2rem; margin: 0 0 .5rem}
 [data-testid="stExpander"] details {background: #fff; border-radius: 16px; border-color: #E5D9BF}
 [data-testid="stExpander"] summary p {font-size: 1.1rem; font-weight: 700}
+[data-testid="stCaptionContainer"] {opacity: 1; font-size: .95rem}
+[data-testid="stCaptionContainer"] p {font-size: .95rem}
 .stSlider [data-testid="stWidgetLabel"] p {font-size: 1.05rem; font-weight: 700}
 @media (max-width: 700px) {.stMainBlockContainer {padding-top: 1rem} .stMainBlockContainer h2 {font-size: 1.7rem; padding-top: 2.2rem}}
 </style>"""
@@ -30,19 +32,32 @@ STYLE = """<style>
 
 LIMITS = """
 - **The road, cards and sliders** all use the LG battery at 25 °C.
-- **New battery:** the Panasonic is the fair test, and it passed none of 5. A steady highway drive fooled the
-  correction at four of the five temperatures. A solar car also drives steadily, and the other two
-  batteries had no such drive.
+- **Steady highway driving** wasn't tested on this battery. A solar car drives that way, and it is what fooled
+  Smart correction on the new battery, at four of its five temperatures.
+- **Unused drives:** the lab also has highway drives for the Samsung and for the LG at other temperatures. We
+  didn't use them, so those passes don't cover highway driving either.
 - **Cold:** at −10 and −20 °C no battery passed. The passes at 0 °C are close calls: a battery thermometer
   that is 2 °C off could undo them.
-- **The first 12 tests aren't a fair test any more.** We had seen their results before we picked this fix.
+- **The first 12 tests aren't a fair test any more.** We had seen their results before we picked this method. The
+  new battery is the fair test.
 - **The car needs a thermometer on the battery.** Without a reading, the gauge only counts.
 - **The lab's own meter** isn't perfect. If it were off by its full limit, some passes and fails could flip.
-- **No road test.** The drives are electric-car drives, and only one cell of each battery was tested.
+- **No road test.** The drives are electric-car and truck drives, and only one cell of each battery was tested.
 - **Too much current:** above its range a sensor stops counting. The km here don't show that.
 
 Every result is in the [README](https://github.com/Vishal13507/racecharge#where-it-holds-and-where-it-fails).
 """
+
+# Plain names for the lines of car.csv.
+LABELS = {
+    "cells_in_series": "Battery cells in a row", "cells_in_parallel": "Battery cells side by side",
+    "wh_per_km": "Energy used per km", "hours_between_resets": "Hours driven per day",
+    "battery_used_between_resets": "Battery used each day",
+    "degrees_above_25c": "Sensor box: degrees above 25 °C", "voltmeter_error_mv": "Voltage reading is off by",
+    "seconds_per_reading": "Time between readings", "capacity_error_percent": "Battery size is off by",
+    "peak_pack_amps": "Peak current", "reset_error_percent": "Morning reset is off by",
+    "converter_error_mv": "Converter chip is off by",
+}
 
 
 @st.cache_data
@@ -61,7 +76,7 @@ def number_box(row, value):
     """One box for one line of car.csv, marked sourced or assumed."""
     name, whole = row["name"], row["unit"] == "cells"
     return st.number_input(
-        f"{name.replace('_', ' ').capitalize()} ({row['unit']}) · {row['status']}",
+        LABELS[name] + ("" if whole else f" ({row['unit']})") + f" · {row['status']}",
         min_value=1 if whole else (0.1 if name == "seconds_per_reading" else 0.0),
         max_value=1.0 if name == "battery_used_between_resets" else None,
         value=int(value) if whole else value, step=1 if whole else None,
@@ -70,7 +85,7 @@ def number_box(row, value):
 
 def try_your_car(sensors, saved, cell, effect):
     """Three sliders, the drawing, and everything else under Advanced. Returns what was chosen."""
-    heading("Try your car", "Move a slider to see your own road.")
+    heading("Try your car", "Move a slider and watch both bars.")
     about = {row["name"]: row for row in read_rows("car.csv")}
     note = lambda name: f"{about[name]['reason']} {about[name]['source']}"
     car = dict(saved)
@@ -82,7 +97,9 @@ def try_your_car(sensors, saved, cell, effect):
         a, b, c = st.columns(3)
         sensor = a.selectbox("Sensor", sensors, format_func=lambda s: s["name"],
                              index=[s["name"] for s in sensors].index(SENSOR))
-        rule = b.selectbox("Held-back distance covers", list(RULES), help=" ".join(RULES.values()))
+        rule = b.selectbox("Held-back distance covers", list(RULES), help=" ".join(RULES.values()),
+                           format_func={"every part": "Every sensor that meets its datasheet",
+                                        "95 in 100": "95 of 100 sensors"}.get)
         zeroed = c.toggle("Zero the sensor at rest each morning",
                           help="Only helps sensors whose datasheet gives a drift figure.")
         spike = c.toggle("After a big current spike",
@@ -103,8 +120,8 @@ def try_your_car(sensors, saved, cell, effect):
     car["wh_per_km"] = energy.slider("Energy used per km (Wh) · sourced", 5.0, 40.0,
                                      saved["wh_per_km"], 0.1, format="%.1f", help=note("wh_per_km"))
     car["hours_between_resets"] = hours.slider(
-        "Hours driven per day · sourced", 1.0, 12.0, saved["hours_between_resets"], 0.5,
-        format="%.1f", help=note("hours_between_resets") + " Only counts with the switch off.")
+        "Hours driven per day (only matters when off) · sourced", 1.0, 12.0, saved["hours_between_resets"], 0.5,
+        format="%.1f", help=note("hours_between_resets"))
 
     options = dict(rule=rule, zeroed=zeroed, after_overload=spike)
     rows = compare(sensors, car, cell, effect, True, **options)
@@ -134,16 +151,20 @@ def full_table(sensors, car, cell, effect, options, changed):
                            **{f"{k.capitalize()} %": v for k, v in r["parts"].items()}}
                           for r in sorted(rows, key=lambda r: order.index(r["name"]))])
     st.dataframe(table, hide_index=True, width="stretch",
-                 column_config={c: st.column_config.NumberColumn(format="%.2f")
-                                for c in table.columns if c not in ("Sensor", "Note")})
-    st.caption("Lost km is the held-back distance, for the hardest test drive. Km gained is the middle of the "
-               "7 test drives, against no sensor on the same drive, with the lowest and highest beside it. "
-               "The highest is US06, which is harder than this car can drive. The last columns split the "
-               "reserve by cause, in % of a full battery.")
+                 column_config={"Note": st.column_config.TextColumn(width=230),
+                                **{c: st.column_config.NumberColumn(format="%.2f")
+                                   for c in table.columns if c not in ("Sensor", "Note")}})
+    st.caption("Swipe or scroll the table sideways for every column. Lost km is the held-back distance, for the hardest "
+               "test drive. Km gained is the middle of the 7 test drives, against no sensor on the same drive, with the "
+               "lowest and highest beside it. The highest is US06, which is harder than this car can drive. The last "
+               "columns split the reserve by cause, in % of a full battery. No current sensor means guessing from "
+               "voltage and temperature, and assuming an average current. That can beat a sensor that only counts, "
+               "because no error adds up.")
 
 
 def real_drive(sensors, car, cell):
-    st.write("A real lab drive that was never used for tuning, with one sensor's worst errors added.")
+    st.write("A real lab drive that was never used for tuning, with one sensor's worst errors added. US06 is the "
+             "hardest, much harder than this car drives. The Mixed drives are random city and highway mixes.")
     left, middle, right = st.columns(3)
     name = left.selectbox("Test drive", TEST)
     sensor = middle.selectbox("Sensor on this drive", sensors, format_func=lambda s: s["name"],
@@ -154,6 +175,7 @@ def real_drive(sensors, car, cell):
     except FileNotFoundError:
         st.warning("The battery data isn't here yet. Run `python get_data.py`, then reload.")
         return
+    st.html("<div style='height: 1.5rem'></div>")  # keeps the chart's pop-up buttons off the slider
     offset, gain, noise = sensor_limits(sensor, car)
     # The sensor sees pack amps; each cell's share of its error is that over the parallel cells.
     seen = (amps * (1 + gain / 100) + offset / car["cells_in_parallel"]
@@ -166,14 +188,16 @@ def real_drive(sensors, car, cell):
         lines.append(pd.DataFrame({"Hours": times[::100] / 3600, "Error": error[::100],
                                    "Method": method}))
     st.altair_chart(alt.Chart(pd.concat(lines)).mark_line(strokeWidth=2.5).encode(
-        x=alt.X("Hours:Q", title="Hours into the drive"),
+        x=alt.X("Hours:Q", title="Hours into the drive", axis=alt.Axis(labelFlush=True)),
         y=alt.Y("Error:Q", title="Charge error, % of a full cell"),
         color=alt.Color("Method:N", scale=COLORS, legend=alt.Legend(orient="top", title=None, columns=1)),
         strokeDash=alt.StrokeDash("Method:N", legend=None,
                                   scale=alt.Scale(domain=METHODS, range=[[6, 3], [1, 0]])),
         tooltip=[alt.Tooltip("Hours:Q", format=".2f"), alt.Tooltip("Error:Q", format=".2f"),
-                 "Method"]).properties(height=340), width="stretch")
-    st.caption("Below 0 means the car thinks it has less charge than it really has.")
+                 "Method"]).properties(height=340, padding={"right": 16}), width="stretch")
+    st.caption("Below 0, the car thinks it has less charge than it really has, and stops early. Above 0, it thinks it "
+               "has more, and could run out on the road. A gauge that already shows empty can't fall further, so "
+               "its line climbs.")
 
 
 def show_sources(sensors):
@@ -195,7 +219,7 @@ def show_sources(sensors):
 def show_assumptions():
     for row in read_rows("car.csv"):
         source = f" [Source]({row['source']})" if row["source"] else ""
-        st.markdown(f"**{row['name'].replace('_', ' ').capitalize()}: {row['value']} {row['unit']}** "
+        st.markdown(f"**{LABELS[row['name']]}: {row['value']} {row['unit']}** "
                     f"({row['status']}). {row['reason']}{source}")
 
 
@@ -228,7 +252,7 @@ def main():
     seen, new = proof["seen"], proof["new"]
     heading("Can you trust this?",
             f"It passed {seen['passed']} of {seen['tests']} lab tests on two batteries we had seen before. "
-            f"On a new battery it passed {new['passed']} of {new['tests']}.",
+            f"On a new battery it passed {new['passed']} of {new['tests']}, mostly because steady highway driving fooled it.",
             anchor="proof")  # the line under the road leads here
     draw("proof", proof)
     with st.expander("Data"):
@@ -237,16 +261,18 @@ def main():
         show_assumptions()
     with st.expander("Limits"):
         st.markdown(LIMITS)
-        for title, group in (("Two batteries we had seen before", seen), ("The new battery, tested after the plan was saved", new)):
+        st.caption("How to read the tables: Km apart is best against worst of the five sensors, with Smart correction on. "
+                   "Question 2 puts the worst sensor with it on against the best one with it off. Failed (1), (2), (3): "
+                   "sensors too different, too different after a 19-hour day, or some sensor does better without "
+                   "it. Before: the older method, with no thermometer. Swipe or scroll a table sideways for every column.")
+        for title, group in (("Two batteries we had seen before", seen),
+                             ("The new battery, the fair test", new)):
             st.markdown(f"**{title}:** passed {group['passed']} of {group['tests']}")
             table = pd.DataFrame(group["table"])
             st.dataframe(table, hide_index=True, width="stretch",
                          height=35 * (len(table) + 1) + 3,  # every row, no scrolling
                          column_config={c: st.column_config.NumberColumn(format="%.1f")
                                         for c in table.columns if "km" in c.lower()})
-        st.caption("Before: with one fixed resistance, not the temperature lookup. Km apart: best against worst of the five sensors, with Smart correction on. Question 2 puts "
-                   "the worst sensor with it on against the best one with it off. Failed (1), (2), (3): sensors "
-                   "too different, too different after a 19-hour day, or some sensor does better without it.")
     with st.expander("Sources"):
         show_sources(sensors)
     with st.expander("Full table"):

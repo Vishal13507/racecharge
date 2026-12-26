@@ -22,7 +22,9 @@ def model():
         return {r["name"]: r for r in compare(sensors, {**car, **changes}, cell, effect, on)}
     off, on = rows(False), rows(True)
     perfect = [rows(x, converter_error_mv=0.0)[SENSOR]["lost_km"] for x in (False, True)]
-    return dict(total=pack(car, cell)["km"], off=off[SENSOR]["lost_km"], on=on[SENSOR]["lost_km"],
+    zeroed = [compare(sensors, car, cell, effect, x, zeroed=True) for x in (False, True)]
+    zeroed = [next(r["lost_km"] for r in one if r["name"] == SENSOR) for one in zeroed]
+    return dict(zeroed=zeroed, total=pack(car, cell)["km"], off=off[SENSOR]["lost_km"], on=on[SENSOR]["lost_km"],
                 perfect=perfect, all_off=off, all_on=on, best=best_to_buy_today(list(on.values())),
                 car=car, hours=car["hours_between_resets"],
                 counted=off[SENSOR]["parts"]["offset"],
@@ -43,12 +45,14 @@ def test_the_road_gets_the_models_numbers(sent, model):
     assert road["total_km"] == model["total"]
     assert (road["held_off"], road["held_on"]) == (model["off"], model["on"])
     assert [road["held_off_perfect_chip"], road["held_on_perfect_chip"]] == model["perfect"]
+    assert [road["held_off_zeroed"], road["held_on_zeroed"]] == model["zeroed"]
     assert road["converter_mv"] == model["car"]["converter_error_mv"]
 
 
 def test_the_gain_we_promise_is_the_models(model):
     assert round(model["off"] - model["on"]) == 20
     assert round(model["perfect"][0] - model["perfect"][1]) == 8
+    assert round(model["zeroed"][0] - model["zeroed"][1]) == 4  # the smallest gain, so the promise starts here
 
 
 def test_the_drift_gets_the_models_numbers(sent, model):
@@ -199,11 +203,12 @@ def test_hint_gain_and_details(browser, address, model):
     page.locator(".switch").click()
     assert page.locator(".try").is_hidden()
     page.locator(".gain button").wait_for()
-    assert page.locator(".gain-text").inner_text() == "Up to about 20 km more, with the same current sensor"
+    assert page.locator(".gain-text").inner_text() == "About 4 to 20 km more, with the same current sensor"
     assert page.locator("#gain-why").is_hidden()
     page.locator(".gain button").click()
     assert "estimate" in page.locator("#gain-why").inner_text()
     assert "perfect chip the gain is about 8 km" in page.locator("#gain-why").inner_text()
+    assert "every morning, it is about 4 km" in page.locator("#gain-why").inner_text()
     page.locator(".know summary").click()
     assert "2.4 mV" in page.locator(".note-chip").inner_text()
     page.locator(".switch").click()
@@ -259,7 +264,8 @@ def test_top_of_the_app_says_how_little_was_proven(browser, address, width):
     line = page.locator(".proof")
     for _ in ("off", "on"):
         assert line.inner_text().replace("\u00a0", " ") == (
-            f"Passed {passed[0]} of 12 lab tests on two batteries, and {passed[1]} of 5 on a new one. See proof")
+            f"Passed {passed[0]} of 12 lab tests on two batteries, and {passed[1]} of 5 on a new one. "
+            "Steady highway driving fooled it, and wasn't tested on this battery. See proof")
         box = line.bounding_box()
         assert box["y"] + box["height"] < 844
         page.locator(".switch").click()
@@ -278,6 +284,13 @@ def test_top_of_the_app_says_how_little_was_proven(browser, address, width):
 
 def test_play_button_and_cards(browser, address, model):
     page = open_road(browser, address)
+    # Before play it shows the whole day. At hour 1 counting alone looks better, which is the wrong message.
+    assert page.locator(".hour").inner_text() == "Hour 9 of 9"
+    assert page.locator(".wrong").inner_text().startswith(f"{model['counted']:.1f}% wrong")
+    per_hour = model["counted"] / 9
+    assert 2 * per_hour < model["checked"] < 3 * per_hour
+    note = page.locator(".note").inner_text()
+    assert "closer for the first 2 hours" in note and f"hold back {round(model['off'])} km" in note
     page.locator(".play").click()
     assert page.locator(".hour").inner_text() == "Hour 1 of 9"
     page.get_by_text("Hour 9 of 9").wait_for(timeout=8000)
@@ -293,7 +306,38 @@ def test_play_button_and_cards(browser, address, model):
         assert f"{round(model['all_on'][name]['lost_km'])} km" in text
     cards.nth(1).locator("summary").click()
     assert cards.nth(1).get_by_text("it stops at 50 A").is_visible()
+    cards.nth(2).locator("summary").click()
+    assert cards.nth(2).get_by_text("Our pick because it is the best value").is_visible()
+    gained = model["all_on"][SENSOR]
+    assert cards.nth(2).get_by_text(f"about {round(gained['km_gained'])} km on the middle lab drive, and "
+                                    f"{round(gained['gained_high'])} km on the hardest").is_visible()
     squares = page.locator(".grid .cell")
     assert [squares.filter(has_text=mark).count() for mark in ("✓", "✕", "?", "no test")] == [7, 9, 1, 1]
     assert page.locator(".asks").inner_text().count("New battery") == 2  # both questions, answered apart
     assert not page.problems
+
+
+# ---------- Found by the final review ----------
+
+@pytest.mark.parametrize("width", [1400, 1180, 820, 390, 360])
+def test_nothing_is_cut_off_or_covered(browser, address, width):
+    page = open_road(browser, address, width)
+    page.locator("details").nth(10).wait_for()
+    assert page.evaluate("document.documentElement.scrollWidth") <= width
+    intro, bubble = page.locator(".intro").bounding_box(), page.locator(".try").bounding_box()
+    words_end = page.locator(".intro").evaluate("""e => {
+        const words = document.createRange(); words.selectNodeContents(e); return words.getBoundingClientRect().bottom; }""")
+    assert bubble["y"] >= words_end - 1, intro
+    assert page.locator(".proof a").evaluate("e => e.getClientRects().length") == 1  # the link is on one line
+    faded = page.locator("[data-testid=stCaptionContainer]").evaluate_all("l => l.map(e => getComputedStyle(e).opacity)")
+    assert set(faded) == {"1"}  # small print is as dark as the rest
+
+
+def test_says_so_when_no_distance_is_safe(browser, address):
+    page = open_road(browser, address)
+    page.locator("summary", has_text="Advanced").click()
+    box = page.get_by_label("Voltage reading is off by (mV) · sourced", exact=True).first
+    box.fill("999")
+    box.press("Enter")
+    page.get_by_text("With errors this big, no distance is safe.").wait_for(timeout=8000)
+    assert "barely matters" not in page.locator(".best").inner_text()

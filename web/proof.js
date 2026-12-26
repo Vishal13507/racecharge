@@ -18,14 +18,14 @@ export default function ({ parentElement: root, data }) {
   const title = (words, group) => `<div role="row"><p class="group" role="cell">${words}: passed ${group.passed} of ${group.tests}</p></div>`;
   root.querySelector(".grid").innerHTML =
     `<div role="row"><span class="corner" role="columnheader"></span>${degrees.join("")}</div>` +
-    title("Seen before", data.seen) + rows(data.seen) + title("New battery, the fair test", data.new) + rows(data.new);
+    title("Seen before we chose this method", data.seen) + rows(data.seen) + title("Never seen before: the fair test", data.new) + rows(data.new);
 
   const { seen, new: fresh } = data;
   root.querySelector(".asks").innerHTML =
     `<div><dt>Are all five sensors about the same with it on?</dt>
       <dd>Seen before: yes in <b>${seen.same} of ${seen.tests}</b>.</dd>
-      <dd>New battery: yes in <b>${fresh.same} of ${fresh.tests}</b>, but ${fresh.no_long_day} of them had no long-day test.</dd></div>
-    <div><dt>Does it beat the best sensor without it?</dt>
+      <dd>New battery: yes in <b>${fresh.same} of ${fresh.tests}</b>, but ${fresh.no_long_day} of them had no 19-hour test.</dd></div>
+    <div><dt>Does even the worst sensor with it on beat the best one with it off?</dt>
       <dd>Seen before: yes in <b>${seen.beats} of ${seen.tests}</b>.</dd>
       <dd>New battery: yes in <b>${fresh.beats} of ${fresh.tests}</b>.</dd></div>`;
 }

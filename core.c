@@ -5,7 +5,7 @@
  * celsius  the temperature of the cell itself, not of the air
  *
  * Missing readings (nan), same rule as core.py:
- *   no amps                   keep the last estimate for this step
+ *   no amps or no time        keep the last estimate for this step
  *   no volts or temperature   count the amps, but skip the corrector
  */
 #include <math.h>  /* only for isfinite */
@@ -29,7 +29,7 @@ double look_up(double reading, const double *answers, const double *readings, in
 double update_charge(double charge, double amps, double volts, double celsius, double dt,
                      const Cell *cell, int use_corrector)
 {
-    if (!isfinite(amps))
+    if (!isfinite(amps) || !isfinite(dt))
         return charge;
 
     /* 1. Charge counter: amps x hours = the amp-hours that just left the cell. */
@@ -62,7 +62,8 @@ double update_charge(double charge, double amps, double volts, double celsius, d
     return charge;
 }
 
-/* Estimate charge at every sample of a drive. history must have room for n numbers. */
+/* Estimate charge at every sample of a drive. history must have room for n numbers.
+ * A missing start charge (nan) stays missing. */
 void run_cycle(int n, const double *times, const double *amps, const double *volts,
                const double *celsius, double start_charge, const Cell *cell, int use_corrector,
                double *history)
