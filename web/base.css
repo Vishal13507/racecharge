@@ -1,0 +1,10 @@
+/* Shared by every drawing on the page. */
+.wrap { container-type: inline-size; color: #21363A; font-family: var(--st-font), sans-serif; line-height: 1.45; }
+.wrap * { box-sizing: border-box; margin: 0; }
+.panel { background: #fff; border-radius: 28px; }
+.wrap button, .wrap summary { font: inherit; color: inherit; cursor: pointer; }
+.wrap :focus-visible { outline: 4px solid #21363A; outline-offset: 3px; }
+/* Two ways to tell the parts apart: colour and stripes. */
+.solid { background: #0F7C75; }
+.striped { background: repeating-linear-gradient(90deg, #E8705A 0 6px, #FFF1E4 6px 11px); outline: 1.5px solid #B23F2A; outline-offset: -1px; }
+[hidden] { display: none !important; }

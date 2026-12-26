@@ -1,61 +1,78 @@
-.wrap { container-type: inline-size; color: #21363A; font-family: var(--st-font), sans-serif; line-height: 1.45; }
-.wrap * { box-sizing: border-box; margin: 0; }
-
 .brand { font-weight: 700; color: #0F6B65; font-size: 1.05rem; }
 h1 { font-size: 2.9rem; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; text-wrap: balance; }
-.intro { font-size: 1.25rem; margin: .5rem 0 1.25rem; }
+.intro { font-size: 1.25rem; margin: .5rem 0 1.6rem; }
 
-.panel { background: #EAF4F1; border-radius: 28px; overflow: hidden; }
+.panel { display: grid; grid-template-columns: repeat(3, 1fr); align-items: start;
+  grid-template-areas: "switch explain explain" "road road road" "results results gain"; }
+.road { grid-area: road; } .results { grid-area: results; } .gain { grid-area: gain; }
 
 /* The switch */
-.control { display: flex; align-items: center; gap: 1.5rem; padding: 1.25rem 1.75rem; background: #fff; }
-.switch { display: flex; align-items: center; gap: 1rem; border: 0; background: none; padding: .25rem; margin-left: -.25rem;
-  border-radius: 999px; cursor: pointer; color: inherit; font: inherit; text-align: left; flex: none; }
-.switch:focus-visible { outline: 4px solid #21363A; outline-offset: 4px; }
-.track { flex: none; position: relative; width: 108px; height: 56px; border-radius: 28px; background: #6B777A; transition: background .4s; }
-.word { position: absolute; top: 0; line-height: 56px; right: 16px; color: #fff; font-weight: 800; font-size: 1.1rem; }
-.knob { position: absolute; top: 5px; left: 5px; width: 46px; height: 46px; border-radius: 50%; background: #fff;
-  box-shadow: 0 2px 5px #21363A55; transition: transform .4s; }
+.switch { grid-area: switch; position: relative; display: flex; align-items: center; gap: 1rem; border: 0; background: none;
+  padding: .25rem; margin: 1.25rem 0 1.25rem 1.5rem; border-radius: 999px; text-align: left; justify-self: start; }
+.track { flex: none; position: relative; width: 108px; height: 56px; border-radius: 28px; background: #FFC94D;
+  box-shadow: inset 0 0 0 2.5px #21363A; transition: background .4s; }
+.word { position: absolute; top: 0; line-height: 56px; right: 16px; color: #21363A; font-weight: 800; font-size: 1.1rem; }
+.knob { position: absolute; top: 6px; left: 6px; width: 44px; height: 44px; border-radius: 50%; background: #fff;
+  box-shadow: 0 0 0 2.5px #21363A; transition: transform .4s; }
 [aria-checked="true"] .track { background: #0F7C75; }
 [aria-checked="true"] .knob { transform: translateX(52px); }
-[aria-checked="true"] .word { right: auto; left: 20px; }
+[aria-checked="true"] .word { right: auto; left: 20px; color: #fff; }
 .name { font-size: 1.6rem; font-weight: 800; line-height: 1.1; }
-.explain { font-size: 1.1rem; }
+.try { position: absolute; z-index: 1; left: 30px; top: -36px; padding: .2rem .8rem; border-radius: 99px; background: #21363A; color: #fff;
+  font-weight: 700; font-size: 1rem; animation: bob 1.4s ease-in-out infinite; }
+.try::after { content: ""; position: absolute; left: 50%; top: 100%; margin-left: -7px; border: 7px solid transparent; border-top-color: #21363A; }
+@keyframes bob { 50% { transform: translateY(-5px); } }
+.explain { grid-area: explain; align-self: center; font-size: 1.1rem; padding-right: 1.75rem; }
 
 /* The road */
-.road { display: block; width: 100%; height: auto; }
+.road { display: block; width: 100%; height: auto; background: #EAF4F1; }
 .road text { font-family: inherit; fill: #21363A; font-weight: 700; font-size: 16px; }
 .road .small { font-size: 14px; font-weight: 400; }
 .road .callout text { fill: #A83A26; }
 .tall { display: none; }
 
-/* The two answers */
-.results { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; padding: 1.25rem 1.75rem 1.5rem; background: #fff; }
+/* The answers */
+.results { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; padding: 1.25rem 0 1.5rem 1.75rem; }
 .results dt { font-size: 1.15rem; font-weight: 700; display: flex; align-items: center; gap: .6rem; }
-.results i { width: 44px; height: 18px; border-radius: 5px; background: #0F7C75; }
-.held i { background: repeating-linear-gradient(90deg, #E8705A 0 6px, #FFF1E4 6px 11px); outline: 1.5px solid #B23F2A; }
+.results i { width: 44px; height: 18px; border-radius: 5px; }
 .results dd { font-size: 1.5rem; font-weight: 700; line-height: 1.15; }
 .results b { font-size: 3.4rem; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
 .safe dd { color: #0F6B65; } .held dd { color: #A83A26; }
 .results .hint { font-size: 1rem; font-weight: 400; color: #21363A; }
 
-.notes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; padding: 1.25rem 1.75rem 0; font-size: .98rem; }
-.notes strong { display: block; }
+/* The gain, shown when the switch is on */
+.gain { padding: 1.5rem 1.75rem 1.5rem 0; animation: arrive .5s ease-out; }
+.gain button { width: 100%; display: flex; gap: .75rem; align-items: center; justify-content: space-between; text-align: left;
+  border: 2px solid #0F7C75; border-radius: 18px; background: #E6F3F0; padding: .8rem 1rem; font-size: 1.15rem; font-weight: 700; line-height: 1.25; }
+.more { flex: none; width: 12px; height: 12px; border: solid #0F6B65; border-width: 0 3px 3px 0; transform: translateY(-3px) rotate(45deg); transition: transform .2s; }
+[aria-expanded="true"] .more { transform: translateY(3px) rotate(225deg); }
+.gain p { padding: .75rem .25rem 0; }
+@keyframes arrive { from { opacity: 0; transform: translateY(10px); } }
+
+.know { padding: 1rem 1.75rem 0; font-size: 1.05rem; }
+.know summary { list-style: none; width: fit-content; border-radius: 6px; } .know summary::-webkit-details-marker { display: none; }
+.know u { font-weight: 700; color: #0F6B65; text-underline-offset: 3px; }
+.know ul { padding: .75rem 0 0 1.2rem; display: grid; gap: .35rem; max-width: 46rem; }
 
 /* Read aloud by screen readers, not shown */
 .spoken, .store { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
-/* Tablets: the drawing shrinks, so its words must grow to stay readable. */
-@container (max-width: 950px) { .wide text { font-size: 22px; } .wide .small { font-size: 20px; } }
+/* Narrow screens: one column, with the numbers between the switch and the road. */
+@container (max-width: 950px) {
+  .panel { grid-template-columns: 1fr; grid-template-areas: "switch" "results" "road" "gain" "explain"; }
+  .results { padding: 0 1.75rem 1.1rem; }
+  .explain { padding: 1rem 1.75rem 1.1rem; } .gain { padding: 1rem 1.75rem 0; }
+  .wide text { font-size: 22px; } .wide .small { font-size: 20px; }
+}
 @container (max-width: 700px) {
   h1 { font-size: 1.9rem; }
-  .intro { font-size: 1.05rem; margin-bottom: .9rem; }
+  .intro { font-size: 1.05rem; margin-bottom: 1.5rem; }
   .wide { display: none; } .tall { display: block; }
-  .control { flex-direction: column; align-items: flex-start; gap: .4rem; padding: .9rem 1rem; }
-  .name { font-size: 1.35rem; } .explain { font-size: 1rem; min-height: 2.9em; }
-  .results { padding: .9rem 1rem 1rem; gap: .75rem; }
+  .switch { margin: .9rem 0 .7rem .85rem; } .name { font-size: 1.35rem; }
+  .results { padding: 0 1rem .8rem; gap: .75rem; } .results .hint { display: none; }
   .results dt { font-size: 1rem; gap: .4rem; } .results i { width: 28px; height: 14px; }
-  .results b { font-size: 2.3rem; } .results dd { font-size: 1.1rem; } .results .hint { font-size: .9rem; }
-  .notes { grid-template-columns: 1fr; gap: .9rem; padding: 1.1rem 1rem 0; }
+  .results b { font-size: 2.7rem; line-height: 1; } .results dd { font-size: 1.2rem; }
+  .explain { font-size: 1rem; padding: .8rem 1rem .9rem; } .gain { padding: .8rem 1rem 0; } .gain button { font-size: 1.05rem; }
+  .know { padding: .9rem 1rem 0; font-size: 1rem; }
 }
-@media (prefers-reduced-motion: reduce) { .track, .knob { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .wrap * { transition: none !important; animation: none !important; } }

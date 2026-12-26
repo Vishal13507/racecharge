@@ -1,0 +1,24 @@
+.key { display: flex; flex-wrap: wrap; gap: .3rem 1.5rem; font-weight: 700; margin-bottom: 1rem !important; }
+.key i { display: inline-block; width: 36px; height: 14px; border-radius: 4px; margin-right: .5rem; }
+.cards { display: grid; grid-template-columns: repeat(5, 1fr); gap: .9rem; align-items: start; }
+details { background: #fff; border-radius: 22px; border: 2.5px solid transparent; }
+details[open] { border-color: #0F7C75; }
+summary { display: block; list-style: none; padding: 1rem; border-radius: 20px; } summary::-webkit-details-marker { display: none; }
+summary svg { width: 84px; display: block; }
+.badge { min-height: 1.9rem; }
+.badge span { display: inline-block; background: #FFC94D; border-radius: 99px; padding: .1rem .65rem; font-weight: 700; font-size: .92rem; }
+.title { font-weight: 800; font-size: 1.1rem; line-height: 1.2; min-height: 2.4em; margin-top: .5rem !important; }
+.price { font-size: 1.05rem; margin-bottom: .6rem !important; }
+.km { display: grid; grid-template-columns: 1fr 3.7rem; align-items: center; gap: .5rem; font-weight: 700; }
+.km i { height: 16px; border-radius: 4px; min-width: 6px; }
+.tap { display: block; margin-top: .7rem; font-weight: 700; color: #0F6B65; text-decoration: underline; text-underline-offset: 3px; }
+.body { padding: 0 1rem 1rem; display: grid; gap: .55rem; font-size: .98rem; line-height: 1.35; }
+.body a { color: #0F6B65; font-weight: 700; }
+.store { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@container (max-width: 1050px) { .cards { grid-template-columns: repeat(3, 1fr); } }
+@container (max-width: 700px) {
+  .cards { grid-template-columns: 1fr; gap: .7rem; }
+  summary { display: grid; grid-template-columns: 76px 1fr; column-gap: 1rem; padding: .8rem 1rem; }
+  summary > * { grid-column: 2; } summary svg { grid-column: 1; grid-row: 1 / span 6; width: 76px; align-self: center; }
+  .badge, .title { min-height: 0; } .title { margin-top: .15rem !important; } .price { margin-bottom: .3rem !important; } .tap { margin-top: .3rem; }
+}

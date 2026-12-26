@@ -1,0 +1,22 @@
+<!-- Section 2. A day of driving, one bar per hour. drift.js fills it in. -->
+<div class="wrap"><div class="panel">
+  <div class="top">
+    <button class="play"><span class="icon" aria-hidden="true"></span><span class="label">Play the day</span></button>
+    <p class="now" aria-live="off"><span class="hour"></span></p>
+  </div>
+  <div class="chart" role="img">
+    <div class="legend"><p class="wrong"></p><p class="checked"></p></div>
+    <div class="bars"></div>
+    <div class="flat"></div>
+  </div>
+  <p class="axis">Hours of driving</p>
+
+  <ol class="flow">
+    <li><strong>Sensor</strong>measures the current, a tiny bit wrong</li>
+    <li><strong>Counter</strong>adds it up, so the error adds up too</li>
+    <li class="fix"><strong>Smart correction</strong>checks the voltage and pulls the count back</li>
+    <li><strong>Gauge</strong>shows what is left</li>
+  </ol>
+  <p class="note"></p>
+  <p class="spoken" aria-live="polite"></p>
+</div></div>

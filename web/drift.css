@@ -1,0 +1,34 @@
+.panel { padding: 1.5rem 1.75rem; }
+.top { display: flex; align-items: center; gap: 1.25rem; }
+.play { display: flex; align-items: center; gap: .7rem; border: 0; border-radius: 99px; background: #0F7C75; color: #fff !important;
+  font-size: 1.15rem !important; font-weight: 700 !important; padding: .7rem 1.5rem .7rem 1.2rem; }
+.icon { border: solid transparent; border-width: 9px 0 9px 15px; border-left-color: #fff; }
+.now { font-size: 1.15rem; font-weight: 700; }
+
+.chart { position: relative; height: 270px; margin-top: 1rem; border-bottom: 3px solid #21363A; }
+.bars { position: absolute; inset: 0; display: flex; align-items: flex-end; gap: 2.5%; }
+.bar { flex: 1; background-image: linear-gradient(0deg, #E8705A calc(100% - 3px), #FFF1E4 0); background-position: bottom; transition: height .35s ease-out; min-height: 0; border-radius: 6px 6px 0 0; }
+.legend { position: absolute; left: 0; top: 0; z-index: 1; display: grid; gap: .5rem; font-weight: 800; font-size: 1.5rem; line-height: 1.2; }
+.legend small { display: block; font-size: 1.05rem; font-weight: 700; color: #21363A; }
+.legend p { padding-left: .7rem; border-left: 8px solid; }
+.wrong { color: #A83A26; border-image: repeating-linear-gradient(0deg, #E8705A 0 9px, #FFF1E4 9px 12px) 8; }
+.checked { color: #0F6B65; }
+.flat { position: absolute; left: 0; right: 0; border-top: 6px solid #0F7C75; }
+.axis { text-align: center; padding-top: .3rem; }
+
+.flow { list-style: none; padding: 0; margin-top: 1.5rem !important; display: grid; grid-template-columns: repeat(4, 1fr); gap: 2.4rem; }
+.flow li { position: relative; border: 2.5px solid #21363A; border-radius: 16px; padding: .75rem .9rem; background: #FFF9EE; line-height: 1.3; }
+.flow strong { display: block; font-size: 1.1rem; }
+.flow .fix { background: #E6F3F0; border-color: #0F7C75; }
+.flow li + li::before { content: ""; position: absolute; right: calc(100% + .75rem); top: 50%; width: 12px; height: 12px;
+  border: solid #21363A; border-width: 3px 3px 0 0; transform: translateY(-50%) rotate(45deg); }
+.note { margin-top: 1rem !important; font-size: 1rem; }
+.spoken { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+@container (max-width: 700px) {
+  .panel { padding: 1rem; }
+  .chart { height: 220px; } .legend { font-size: 1.25rem; } .legend small { font-size: .95rem; }
+  .flow { grid-template-columns: 1fr; gap: 1.6rem; }
+  .flow li + li::before { right: 50%; top: auto; bottom: calc(100% + .65rem); transform: translateX(50%) rotate(135deg); }
+}
+@media (prefers-reduced-motion: reduce) { .bar { transition: none; } }

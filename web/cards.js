@@ -1,0 +1,28 @@
+// Draws one card per sensor. Tapping a card opens its details.
+const PICTURES = { "Hall chip": "Hall", "Shunt + chip": "Shunt", "Shunt module, CAN": "box" };  // others: ring
+
+export default function ({ parentElement: root, data }) {
+  const longest = Math.max(...data.cards.map((c) => c.held_off));
+  const bar = (look, km) => `<div class="km"><i class="${look}" style="width:${(100 * km) / longest}%"></i>${Math.round(km)} km</div>`;
+  const links = (word, urls) => urls.map((u, k) =>
+    `<a href="${u}" target="_blank" rel="noopener">${word}${urls.length > 1 ? " " + (k + 1) : ""}</a>`).join(", ");
+
+  root.querySelector(".cards").innerHTML = data.cards.map((c) => `
+    <details name="sensor">
+      <summary>
+        <svg viewBox="0 0 96 64" aria-hidden="true">${root.getElementById(PICTURES[c.kind] || "ring").outerHTML.replace(/ id="\w+"/, "")}</svg>
+        <p class="badge">${c.badge ? `<span>${c.badge}</span>` : ""}</p>
+        <p class="title">${c.name}</p>
+        <p class="price">$${c.price.toFixed(2)}</p>
+        <div aria-label="Held back: ${Math.round(c.held_off)} km with the switch off, ${Math.round(c.held_on)} km with it on">
+          ${bar("striped", c.held_off)}${bar("solid", c.held_on)}</div>
+        <span class="tap">Details</span>
+      </summary>
+      <div class="body">
+        <p>${c.what}</p>
+        <p>With Smart correction it gains about ${Math.round(c.gained[1])} km over having no sensor (${Math.round(c.gained[0])} to ${Math.round(c.gained[2])}).</p>
+        ${c.notes.map((n) => `<p>${n}</p>`).join("")}
+        <p>Price read ${c.date}. ${links("Price", c.prices)}, ${links("Datasheet", c.datasheets)}</p>
+      </div>
+    </details>`).join("");
+}

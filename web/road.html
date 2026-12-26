@@ -5,13 +5,12 @@
   <p class="intro">Its battery gauge can be wrong, so the driver keeps some distance back.</p>
 
   <div class="panel">
-    <div class="control">
-      <button class="switch" role="switch" aria-checked="false" aria-describedby="explain">
-        <span class="track"><span class="word"></span><span class="knob"></span></span>
-        <span class="name">Smart correction</span>
-      </button>
-      <p class="explain" id="explain"></p>
-    </div>
+    <button class="switch" role="switch" aria-checked="false" aria-describedby="explain">
+      <span class="try" aria-hidden="true">Try me</span>
+      <span class="track"><span class="word"></span><span class="knob"></span></span>
+      <span class="name">Smart correction</span>
+    </button>
+    <p class="explain" id="explain"></p>
 
     <!-- The same road drawn twice: one long road for wide screens, a folded one for phones.
          Bottom to top: edge, coral, cream stripes, then teal, which covers the safe part. -->
@@ -40,25 +39,34 @@
     </svg>
 
     <dl class="results">
-      <div class="safe"><dt><i></i>Safe distance</dt><dd><b class="safe-km"></b> km</dd>
-        <dd class="hint"><strong>Estimate:</strong> the driver can plan on this.</dd></div>
-      <div class="held"><dt><i></i>Held back</dt><dd><b class="held-km"></b> km</dd>
-        <dd class="hint"><strong>Estimate:</strong> kept in case the gauge is wrong.</dd></div>
+      <div class="safe"><dt><i class="solid"></i>Safe distance</dt><dd><b class="safe-km"></b> km</dd>
+        <dd class="hint">The driver can plan on this.</dd></div>
+      <div class="held"><dt><i class="striped"></i>Held back</dt><dd><b class="held-km"></b> km</dd>
+        <dd class="hint">Kept in case the gauge is wrong.</dd></div>
     </dl>
+
+    <div class="gain" hidden>
+      <button aria-expanded="false" aria-controls="gain-why"><span class="gain-text"></span><span class="more" aria-hidden="true"></span></button>
+      <p id="gain-why" hidden></p>
+    </div>
     <p class="spoken" aria-live="polite"></p>
   </div>
 
-  <div class="notes">
-    <p><strong>Current sensor on this road</strong><span class="note-sensor"></span></p>
-    <p><strong>These are estimates</strong>They come from lab tests of one battery type at 25&nbsp;°C and some
-      assumed car numbers, not from a road test.</p>
-    <p><strong>Assumed converter chip error</strong><span class="note-chip"></span></p>
-  </div>
+  <details class="know">
+    <summary>Estimates from real lab data. <u>How we know</u></summary>
+    <ul>
+      <li><strong>Real:</strong> lab tests of one battery type at 25&nbsp;°C, and the sensor's own datasheet.</li>
+      <li><strong>Assumed:</strong> <span class="note-chip"></span></li>
+      <li><strong>Shown here:</strong> <span class="note-sensor"></span></li>
+      <li><strong>Not tested:</strong> a real car on a real road.</li>
+    </ul>
+  </details>
 
   <!-- The solar car. Its nose is at 0,0 and it points right. road.js copies it onto each road. -->
   <svg width="0" height="0" class="store" aria-hidden="true">
     <g id="tree"><path d="M0 0V-22" stroke="#8A6A4A" stroke-width="4"/><ellipse cy="-31" rx="13" ry="16" fill="#8DB99A"/></g>
     <g id="car">
+      <path class="rush" d="M-182-40H-214M-186-26H-230M-182-12H-210" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity="0"/>
       <ellipse cx="-82" cy="4" rx="84" ry="5" fill="#21363A" opacity=".25"/>
       <!-- bubble window and driver first, so the body covers their lower edge -->
       <path fill="#CBE9EC" stroke="#21363A" stroke-width="2.800" d="M-80-48C-74-70-62-78-48-76-32-73-21-58-15-28z"/>

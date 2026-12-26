@@ -1,0 +1,11 @@
+.panel { padding: 1.5rem 1.75rem; display: grid; gap: 1.1rem; }
+.row { display: grid; grid-template-columns: 6.5rem 1fr 17.5rem; gap: 1rem; align-items: center; font-size: 1.15rem; }
+.strip { display: flex; height: 34px; border-radius: 9px; overflow: hidden; border: 2.5px solid #21363A; }
+.strip i { transition: width .5s; }
+.says b { font-size: 1.7rem; color: #0F6B65; } .says em { font-style: normal; font-weight: 700; color: #A83A26; }
+.best { font-size: 1.05rem; }
+@container (max-width: 700px) {
+  .panel { padding: 1.1rem 1rem; }
+  .row { grid-template-columns: 1fr; gap: .25rem; font-size: 1.05rem; }
+}
+@media (prefers-reduced-motion: reduce) { .strip i { transition: none; } }
