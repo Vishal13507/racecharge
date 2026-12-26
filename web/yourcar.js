@@ -8,7 +8,9 @@ export default function ({ parentElement: root, data }) {
     back.style.width = (100 * held) / data.total_km + "%";
     row.querySelector(".says").innerHTML = `<b>${km.safe} km</b> safe, <em>${km.held} km held back</em>`;
   });
+  const matters = data.apart_km < 0.01 * data.total_km ? "barely matters" : "still matters";
   root.querySelector(".best").innerHTML = `<strong>Estimate</strong> with the ${data.sensor}. ` +
-    (data.best ? `Best sensor to buy for this car: <strong>${data.best}</strong>.`
-      : "None of the five sensors helps, was in stock and is big enough for this car.");
+    (data.best ? `Best sensor to buy: <strong>${data.best}</strong>. `
+      : "No sensor here helps, was in stock and is big enough for this car. ") +
+    `With the switch on, the choice ${matters}: all five are within ${data.apart_km.toFixed(1)} km.`;
 }

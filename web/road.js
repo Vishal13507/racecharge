@@ -57,7 +57,7 @@ export default function ({ parentElement: root, data }) {
       part("lane").setAttribute("stroke-dasharray", dashes + `0 ${total}`);
       // Newly gained road glows yellow while the car moves over it.
       part("shine").setAttribute("stroke-dasharray", `0 ${start} ${Math.max(0, safe - start)} ${total}`);
-      part("shine").setAttribute("opacity", 0.75 * speed);
+      part("shine").setAttribute("opacity", Math.min(1, 3 * speed));
       // The car's nose sits exactly where the safe distance ends. It bounces a little on the way.
       const nose = r.at(safe), tail = r.at(safe - 20);
       const angle = (Math.atan2(nose.y - tail.y, nose.x - tail.x) * 180) / Math.PI;
@@ -108,7 +108,7 @@ export default function ({ parentElement: root, data }) {
   const gainPerfect = Math.round(data.held_off_perfect_chip - data.held_on_perfect_chip);
   const why = $("#gain-why"), more = $(".gain button");
   $(".gain-text").textContent = `Up to about ${gain} km more, from software alone`;
-  why.textContent = `This is an estimate. It assumes the converter chip, which turns the sensor's signal ` +
+  why.textContent = `This is an estimate, for the LG battery at 25 °C. It assumes the converter chip, which turns the sensor's signal ` +
     `into a number, reads a little wrong. With a perfect chip the gain is about ${gainPerfect} km.`;
   more.onclick = () => {
     why.hidden = !why.hidden;

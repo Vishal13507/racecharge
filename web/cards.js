@@ -3,7 +3,7 @@ const PICTURES = { "Hall chip": "Hall", "Shunt + chip": "Shunt", "Shunt module, 
 
 export default function ({ parentElement: root, data }) {
   const longest = Math.max(...data.cards.map((c) => c.held_off));
-  const bar = (look, km) => `<div class="km"><i class="${look}" style="width:${(100 * km) / longest}%"></i>${Math.round(km)} km</div>`;
+  const bar = (word, km) => `<div class="km"><span>${word}</span><i class="striped" style="width:${(100 * km) / longest}%"></i>${Math.round(km)} km</div>`;
   const links = (word, urls) => urls.map((u, k) =>
     `<a href="${u}" target="_blank" rel="noopener">${word}${urls.length > 1 ? " " + (k + 1) : ""}</a>`).join(", ");
 
@@ -15,7 +15,7 @@ export default function ({ parentElement: root, data }) {
         <p class="title">${c.name}</p>
         <p class="price">$${c.price.toFixed(2)}</p>
         <div aria-label="Held back: ${Math.round(c.held_off)} km with the switch off, ${Math.round(c.held_on)} km with it on">
-          ${bar("striped", c.held_off)}${bar("solid", c.held_on)}</div>
+          ${bar("Off", c.held_off)}${bar("On", c.held_on)}</div>
         <span class="tap">Details</span>
       </summary>
       <div class="body">

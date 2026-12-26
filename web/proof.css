@@ -1,0 +1,17 @@
+.panel { padding: 1.5rem 1.75rem; }
+.grid { display: grid; grid-template-columns: 9.5rem repeat(6, 1fr); gap: .6rem; align-items: center; }
+.grid > div { display: contents; }
+.head { text-align: center; font-weight: 700; font-size: 1.1rem; }
+.name { font-weight: 800; font-size: 1.1rem; line-height: 1.2; }
+.name small { display: block; font-weight: 400; font-size: .95rem; }
+.cell, .key i { display: grid; place-items: center; border-radius: 12px; color: #fff; font-weight: 800; font-style: normal; }
+.cell { height: 64px; font-size: 1.6rem; }
+.cell b, .key b { background: #FFF9EE; color: #A83A26; border-radius: 50%; width: 1.5em; height: 1.5em; display: grid; place-items: center; }
+.key { display: flex; flex-wrap: wrap; gap: .5rem 1.75rem; margin-top: 1.1rem !important; font-size: 1rem; }
+.key span { display: flex; align-items: center; gap: .6rem; } .key i { flex: none; width: 44px; height: 26px; border-radius: 7px; } .key b { font-size: .75rem; }
+@container (max-width: 700px) {
+  .panel { padding: 1rem; }
+  .grid { grid-template-columns: repeat(6, 1fr); gap: .35rem; }
+  .corner { display: none; } .name { grid-column: 1 / -1; padding-top: .6rem; } .name small { display: inline; }
+  .head { font-size: .95rem; } .cell { height: 46px; font-size: 1.15rem; border-radius: 9px; }
+}

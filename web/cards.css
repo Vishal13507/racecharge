@@ -1,4 +1,4 @@
-.key { display: flex; flex-wrap: wrap; gap: .3rem 1.5rem; font-weight: 700; margin-bottom: 1rem !important; }
+.key { font-weight: 700; margin-bottom: 1rem !important; }
 .key i { display: inline-block; width: 36px; height: 14px; border-radius: 4px; margin-right: .5rem; }
 .cards { display: grid; grid-template-columns: repeat(5, 1fr); gap: .9rem; align-items: start; }
 details { background: #fff; border-radius: 22px; border: 2.5px solid transparent; }
@@ -9,7 +9,7 @@ summary svg { width: 84px; display: block; }
 .badge span { display: inline-block; background: #FFC94D; border-radius: 99px; padding: .1rem .65rem; font-weight: 700; font-size: .92rem; }
 .title { font-weight: 800; font-size: 1.1rem; line-height: 1.2; min-height: 2.4em; margin-top: .5rem !important; }
 .price { font-size: 1.05rem; margin-bottom: .6rem !important; }
-.km { display: grid; grid-template-columns: 1fr 3.7rem; align-items: center; gap: .5rem; font-weight: 700; }
+.km { display: grid; grid-template-columns: 1.7rem 1fr 3.4rem; align-items: center; gap: .4rem; font-weight: 700; } .km span { font-weight: 400; }
 .km i { height: 16px; border-radius: 4px; min-width: 6px; }
 .tap { display: block; margin-top: .7rem; font-weight: 700; color: #0F6B65; text-decoration: underline; text-underline-offset: 3px; }
 .body { padding: 0 1rem 1rem; display: grid; gap: .55rem; font-size: .98rem; line-height: 1.35; }

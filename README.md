@@ -142,6 +142,13 @@ python -m pytest            # all tests, about 2 minutes
 streamlit run app.py        # the app
 ```
 
+The app has five sections: the 220 km road with its Smart correction switch, how small errors add up, the
+five sensors, your own car, and the proof. "Smart correction" is the voltage corrector, and "held back" is lost
+km. The app shows whole km. The road's two numbers are rounded so that they add up to 220.
+
+The app's own tests can also press its buttons in a real browser. They are skipped without one. To run them:
+`pip install playwright` and then `playwright install chromium`.
+
 To use your own car or sensor, edit `car.csv` or `sensors.csv`, or change the boxes in the app.
 
 | File | What it does |
@@ -152,6 +159,7 @@ To use your own car or sensor, edit `car.csv` or `sensors.csv`, or change the bo
 | `corrector_effect.py` | how much each kind of sensor error moves the corrected charge |
 | `range_model.py`, `rank_sensors.py` | reserve, lost km and the ranking |
 | `try_corrector_speeds.py` | what happens if each sensor gets its own corrector speed |
+| `app.py`, `sections.py`, `web/` | the app: the page, the numbers for each section, and the drawings |
 | `wider_test.py` | the other temperatures and the second battery |
 | `car.csv`, `sensors.csv` | every car and sensor number, with its source |
 
@@ -196,7 +204,7 @@ amps and skip the corrector.
   (2.4 mV), morning reset error (1.9%), and one full battery used between resets. Each reason is in `car.csv`.
 - **Price is for the sensor only.** Boards, wiring, isolation and converter chips cost extra.
 - **The LA 55-P** needs a resistor at its output. I assumed 50 ohm.
-- **The app** was checked with Streamlit's test tool, not by eye in a real browser.
+- **The app** was tested in Chromium at desktop and phone sizes, not in Safari or Firefox.
 - **The C code** was tested with 64-bit numbers. Chips where `double` is 32 bits will drift slightly.
 
 ## Sources and licence

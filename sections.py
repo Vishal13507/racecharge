@@ -2,10 +2,12 @@
 
 Python works out every number with range_model.py. The files in web/ only draw them.
 """
+import csv
+
 import streamlit as st
 
 from battery_data import HERE
-from range_model import (NO_SENSOR, best_to_buy_today, compare, pack, parts_counter_alone,
+from range_model import (best_to_buy_today, compare, pack, parts_counter_alone,
                          parts_with_corrector, ranking, sensor_limits, worst_drive)
 
 SENSOR = "LEM CASR 50-NP"  # best km per dollar among sensors in stock that fit the car
@@ -102,8 +104,27 @@ def card_numbers(sensors, car, cell, effect):
 
 def your_car_numbers(sensor, rows, car, cell, effect, **options):
     """rows come from compare() with the corrector on, for the same car and options."""
+    lost = [r["lost_km"] for r in rows[1:]]  # row 0 is having no sensor
     return dict(sensor=sensor["name"], total_km=pack(car, cell)["km"],
                 held_off=held_back(sensor, car, cell, effect, False, **options),
                 held_on=held_back(sensor, car, cell, effect, True, **options),
-                no_sensor=next(r["lost_km"] for r in rows if r["name"] == NO_SENSOR),
-                best=best_to_buy_today(rows))
+                apart_km=max(lost) - min(lost), best=best_to_buy_today(rows))
+
+
+# ---------- 5. Proof ----------
+
+def proof_numbers():
+    """Pass or fail for each battery and temperature, as saved by wider_test.py."""
+    with open(HERE / "results" / "wider_test.csv", encoding="utf-8") as f:
+        rows = [r for r in csv.DictReader(f) if r["settings"] == "own"]
+    celsius = sorted({int(r["celsius"]) for r in rows}, reverse=True)
+    held = {(r["battery"], int(r["celsius"])): r["holds"] == "True" for r in rows}
+    notes = {"LG HG2": "the battery in this app", "Samsung 30T": "a second battery"}
+    return dict(celsius=celsius, passed=sum(held.values()), tests=len(held),
+                table=[{"Battery": r["battery"], "°C": int(r["celsius"]), "Km apart": float(r["spread_km"]),
+                        "Held back, on": f"{float(r['lost_low']):.1f} to {float(r['lost_high']):.1f} km",
+                        "Held back, off": f"{float(r['lost_alone_low']):.1f} to "
+                                          f"{float(r['lost_alone_high']):.1f} km",
+                        "Result": "passed" if r["holds"] == "True" else "failed"} for r in rows],
+                batteries=[dict(name=b, note=note, holds=[held[b, c] for c in celsius])
+                           for b, note in notes.items()])
