@@ -1,4 +1,4 @@
-"""Read the McMaster files and say which are for setup and which are for testing."""
+"""Read the McMaster files (LG HG2 and Samsung 30T) and say which are for setup and which are for testing."""
 import json
 from pathlib import Path
 

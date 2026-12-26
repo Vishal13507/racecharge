@@ -99,23 +99,23 @@ def judge(case, true_cell, used_cell):
     tests = drives_of(case, TEST, capacity)
     effect = {n: measure_drive(d, used_cell, average, run_in_c) for n, d in tests.items()}
     slow = measure_drive(slow_day(case, capacity), used_cell, average, run_in_c)["per_amp_offset"]
-    long_day = {n: {**e, "per_amp_offset": max(e["per_amp_offset"], slow)}
-                for n, e in effect.items()}
 
     car, sensors = load_car(), load_sensors()
     # With the counter alone, a wrong capacity makes the whole count wrong by the same %.
     wrong_capacity = 100 * abs(used_cell["capacity_ah"] / capacity - 1)
 
-    def lost_km(use_corrector, effect=effect, car=car, sensors=sensors, rule="every part"):
+    def lost_km(use_corrector, effect, car=car, sensors=sensors, rule="every part"):
         if not use_corrector:
             car = {**car, "capacity_error_percent": car["capacity_error_percent"] + wrong_capacity}
         rows = compare(sensors, car, true_cell, effect, use_corrector, rule)[1:]
         return np.array([r["lost_km"] for r in rows])
 
-    def marks(**changes):
+    def marks(effect=effect, **changes):
         """Lost km without and with the corrector, and the three pass marks of the plan."""
-        alone, both = lost_km(False, **changes), lost_km(True, **changes)
-        long = lost_km(True, **{**changes, "effect": long_day})
+        alone, both = lost_km(False, effect, **changes), lost_km(True, effect, **changes)
+        long_day = {n: {**e, "per_amp_offset": max(e["per_amp_offset"], slow)}
+                    for n, e in effect.items()}
+        long = lost_km(True, long_day, **changes)
         full = pack(car, true_cell)["km"]
         return alone, both, long, [bool(np.ptp(both) < SAME * full), bool(np.ptp(long) < SAME * full),
                                    bool((both < alone).all())]
@@ -125,9 +125,20 @@ def judge(case, true_cell, used_cell):
     cold_car = {**car, "degrees_above_25c": abs(case[1] - 25)}
     cold_sensors = [{**s, "offset_a": 0.5} if "ACS772" in s["name"] and case[1] < 25 else s
                     for s in sensors]  # its offset limit below 25 C is 20 mV / 40 mV per A
-    hours = [t[-1] / 3600 for t, *_ in tests.values()]
+    # Added after the results, not scored: without the harshest drive, and the cheapest sensor
+    # against the dearest when each uses whichever method is better for it.
+    no_us06 = {n: e for n, e in effect.items() if n != "US06"}
+    price = [s["price_usd"] for s in sensors]
+    better = np.minimum(alone, both)
+    # How many sensors the corrector would help if the lab's "truth" were off by its rated limit.
+    tester_limit = 100 * TESTER_AMPS * max(t[-1] for t, *_ in tests.values()) / 3600 / capacity
+
+    def helped_if_own_error_moves(by):
+        moved = {n: {**e, "own": max(0, e["own"] + by)} for n, e in effect.items()}
+        return int((lost_km(True, moved) < alone).sum())
+
     return dict(
-        battery=case[0], celsius=case[1], settings="own" if used_cell is true_cell else "kept 25 C",
+        battery=case[0], celsius=case[1], settings="own" if used_cell == true_cell else "kept 25 C",
         range_km=pack(car, true_cell)["km"],
         spread_alone_km=np.ptp(alone), spread_km=np.ptp(both), spread_long_day_km=np.ptp(long),
         lost_alone_low=alone.min(), lost_alone_high=alone.max(),
@@ -140,26 +151,33 @@ def judge(case, true_cell, used_cell):
         per_amp_offset=max(e["per_amp_offset"] for e in effect.values()), per_amp_offset_long_day=slow,
         capacity_ah=capacity, resistance_ohm=used_cell["resistance_ohm"],
         corrector_seconds=used_cell["corrector_seconds"],
-        tester_limit_percent=100 * TESTER_AMPS * max(hours) / capacity,
+        tester_limit_percent=tester_limit,
+        helped_if_truth_off_low=helped_if_own_error_moves(+tester_limit),
+        helped_if_truth_off_high=helped_if_own_error_moves(-tester_limit),
         holds_95_in_100=all(marks(rule="95 in 100")[3]),
-        holds_cold_sensors=all(marks(car=cold_car, sensors=cold_sensors)[3]))
+        holds_cold_sensors=all(marks(car=cold_car, sensors=cold_sensors)[3]),
+        holds_without_us06=all(marks(no_us06)[3]),
+        cheapest_behind_dearest_km=better[np.argmin(price)] - better[np.argmax(price)])
 
 
-def both_ways(case):
-    """The case with its own settings, and with the settings its battery has at 25 C."""
-    true_cell = find_settings(case)
-    rows = [judge(case, true_cell, true_cell)]
-    if case[1] != 25:
-        rows.append(judge(case, true_cell, find_settings((case[0], 25))))
+def run_all(cases=CASES):
+    """Every case with its own settings, then with the settings its battery has at 25 C."""
+    library()  # compile once, before the work is shared out
+    needed = sorted({*cases, *((battery, 25) for battery, _ in cases)})
+    with Pool() as pool:
+        settings = dict(zip(needed, pool.map(find_settings, needed, chunksize=1)))
+        jobs = [(c, settings[c], settings[c]) for c in cases]
+        jobs += [(c, settings[c], settings[c[0], 25]) for c in cases if c[1] != 25]
+        rows = pool.starmap(judge, jobs, chunksize=1)
     return [{k: round(float(v), 4) if isinstance(v, (float, np.floating)) else v
              for k, v in r.items()} for r in rows]
 
 
-def run_all(cases=CASES):
-    library()  # compile once, before the work is shared out
-    with Pool() as pool:
-        rows = [r for pair in pool.map(both_ways, cases, chunksize=1) for r in pair]
-    return sorted(rows, key=lambda r: r["settings"] != "own")
+def verdict(row):
+    """'holds', or 'fails' with the numbers of the marks it failed."""
+    failed = [str(n) for n, key in enumerate(("mark_1_same", "mark_2_long_day",
+                                              "mark_3_worth_using"), 1) if not row[key]]
+    return f"**fails** ({', '.join(failed)})" if failed else "holds"
 
 
 def readme_rows(rows):
@@ -172,7 +190,7 @@ def readme_rows(rows):
                    f"{r['spread_alone_km']:.1f}", f"{r['spread_km']:.1f}",
                    f"{r['lost_alone_low']:.1f} to {r['lost_alone_high']:.1f}",
                    f"{r['lost_low']:.1f} to {r['lost_high']:.1f}",
-                   "holds" if r["holds"] else "**fails**", "holds" if k["holds"] else "**fails**"]
+                   verdict(r), verdict(k)]
 
 
 def main(cases=CASES):
@@ -187,8 +205,11 @@ def main(cases=CASES):
               f"3 {r['mark_3_worth_using']!s:5} ({r['sensors_helped']} of 5) | "
               f"own error {r['corrector_own_error']:.1f}% on {r['worst_drive']}, "
               f"{r['resistance_ohm']:.3f} ohm, {r['corrector_seconds']} s, "
-              f"{r['test_drives']} drives, tester limit {r['tester_limit_percent']:.1f}% | "
-              f"95 rule {r['holds_95_in_100']}, cold sensors {r['holds_cold_sensors']}")
+              f"{r['test_drives']} drives, tester limit {r['tester_limit_percent']:.1f}% "
+              f"(then helps {r['helped_if_truth_off_low']} to {r['helped_if_truth_off_high']}) | "
+              f"95 rule {r['holds_95_in_100']}, cold sensors {r['holds_cold_sensors']}, "
+              f"without US06 {r['holds_without_us06']}, "
+              f"cheapest {r['cheapest_behind_dearest_km']:.1f} km behind dearest")
     return rows
 
 

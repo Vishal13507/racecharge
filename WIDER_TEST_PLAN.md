@@ -106,3 +106,7 @@ written down here with its date and what it changed.
   drives only: 0.300 ohm for LG at -20 C and 0.010 ohm for Samsung at 40 C. As planned, the list was extended to run
   from 0.005 to 0.500 ohm. Three cold cases picked 7200 s, the slowest corrector speed on offer. That list
   stays as it is.
+- **26 Dec 2026, after the results were in.** Three extra checks were added to help explain them: the result without
+  US06, the cheapest sensor against the dearest when each uses its better method, and how mark 3 would change if the
+  lab's truth were off by the tester's rated limit. They aren't scored. No mark, drive or setting was
+  changed after the results.

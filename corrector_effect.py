@@ -9,7 +9,7 @@ from multiprocessing import Pool
 import numpy as np
 
 from battery_data import HERE, SETUP, TEST, load_cell, load_cycle
-from core import run_cycle
+from scenarios import run_in_python
 
 FILE = HERE / "results" / "corrector_effect.json"
 OFFSET, GAIN, NOISE, VOLTS = 0.05, 0.01, 0.01, 0.005  # the size of each added error
@@ -17,8 +17,7 @@ OFFSET, GAIN, NOISE, VOLTS = 0.05, 0.01, 0.01, 0.005  # the size of each added e
 
 def error(drive, cell, amps, volts, run):
     times, _, _, true = drive
-    return 100 * (np.array(run(times.tolist(), amps.tolist(), volts.tolist(), 1.0, cell))
-                  - true)
+    return 100 * (np.array(run(times, amps, volts, 1.0, cell)) - true)
 
 
 def measure(job):
@@ -26,7 +25,7 @@ def measure(job):
     return measure_drive(load_cycle(name, cell["capacity_ah"]), cell, average_amps)
 
 
-def measure_drive(drive, cell, average_amps, run=run_cycle):
+def measure_drive(drive, cell, average_amps, run=run_in_python):
     """Largest change, in % of a full cell, on one drive."""
     _, amps, volts, _ = drive
     base = error(drive, cell, amps, volts, run)

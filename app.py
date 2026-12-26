@@ -57,6 +57,7 @@ def show_advice(rows, car, cell):
         st.warning("With these settings no sensor beats having no sensor plus the corrector.")
     elif spread < 0.01 * p["km"]:
         st.success(f"The sensor choice barely matters here: under 1% of your range. "
+                   "That is for the LG cell at 25 °C. The README shows where it fails, such as in the cold. "
                    f"Best km per dollar: {first['name']}.")
     else:
         st.info(f"The sensor choice matters here. Best km per dollar: {first['name']}.")

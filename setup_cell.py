@@ -5,8 +5,7 @@ from multiprocessing import Pool
 import numpy as np
 
 from battery_data import HERE, SETUP, load, load_cycle
-from core import run_cycle
-from scenarios import SCENARIOS, errors_percent
+from scenarios import SCENARIOS, errors_percent, run_in_python
 
 RESISTANCES = [0.030, 0.035, 0.040, 0.045, 0.050, 0.055, 0.060]  # ohm
 CORRECTOR_SECONDS = [300, 600, 900, 1800, 3600, 7200]
@@ -48,7 +47,7 @@ def measure_rest_table(capacity, *where):
     return [(round(float(c), 4), round(float(v), 4)) for c, v in sorted(table)]
 
 
-def score(job, run=run_cycle):
+def score(job, run=run_in_python):
     """Average RMS error over every setup drive and every scenario, for one pair of settings."""
     cell, drives = job
     rms = [np.sqrt(np.mean(errors_percent(d, cell, s, True, run) ** 2))
